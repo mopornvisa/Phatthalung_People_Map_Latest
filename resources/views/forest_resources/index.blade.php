@@ -628,7 +628,7 @@ body{
                         </div>
                         <div>
                             <div class="filter-info-title">
-                                กรองข้อมูลตามชื่อป่า และนำเข้าไฟล์ Excel ได้จากหน้านี้
+                                กรองข้อมูลตามชื่อป่า 
                             </div>
                             <div class="filter-info-sub">
                                 ระบบจะคำนวณ KPI กราฟ และตารางจากข้อมูลทรัพยากรป่าไม้อัตโนมัติ
@@ -642,14 +642,43 @@ body{
                             <span>ค้นหาข้อมูล</span>
                         </button>
 
-                        <button type="button" class="btn btn-soft export-btn" data-bs-toggle="modal" data-bs-target="#importExcelModal">
-                            <i class="bi bi-cloud-arrow-up-fill"></i>
-                            <span>Import Excel</span>
-                        </button>
-<a href="{{ route('forest.resources.manage') }}" class="btn btn-soft">
+                       @php
+$canManageData =
+    (session('login_type') ?? session('user_role')) === 'admin'
+    || in_array(session('user_agency'), [
+        'องค์การบริหารส่วนจังหวัดพัทลุง',
+        'สำนักงานสาธารณสุขจังหวัดพัทลุง',
+        'มหาวิทยาลัยทักษิณ',
+        'หน่วยงานภาครัฐอื่น ๆ',
+        'ดูแลระบบ',
+    ]);
+@endphp
+
+@if($canManageData)
+
+
+
+<a href="{{ route('forest.resources.export', request()->query()) }}"
+   class="btn btn-soft export-btn">
+    <i class="bi bi-file-earmark-excel-fill me-1"></i>
+    <span>Export Excel</span>
+</a>
+
+<a href="{{ route('forest.resources.manage') }}"
+   class="btn btn-soft">
+
     <i class="bi bi-pencil-square me-1"></i>
     <span>จัดการข้อมูล</span>
+
 </a>
+<button type="button"
+        class="btn btn-soft"
+        data-bs-toggle="modal"
+        data-bs-target="#importExcelModal">
+    <i class="bi bi-cloud-arrow-up-fill"></i>
+    <span>Import Excel</span>
+</button>
+@endif
                         <a href="{{ route('forest.resources.index') }}" class="btn btn-soft">
                             <i class="bi bi-arrow-clockwise me-1"></i>
                             <span>ล้างข้อมูล</span>

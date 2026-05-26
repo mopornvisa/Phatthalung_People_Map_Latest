@@ -444,3 +444,10 @@ Route::middleware(['admin'])->get('/admin/dashboard', [AdminDashboardController:
 
 Route::post('/profile/update', [ProfileController::class, 'update'])
     ->name('profile.update');
+Route::get('/forest-resources/export', [ForestResourceController::class, 'export'])
+    ->name('forest.resources.export');
+Route::get('/household-64/dashboard', [Household64Controller::class, 'dashboard'])
+    ->name('household_64.dashboard');
+
+Route::get('/household-64', [Household64Controller::class, 'index'])
+    ->name('household_64');

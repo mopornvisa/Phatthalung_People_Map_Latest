@@ -9,6 +9,9 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
 
 <style>
 body{
@@ -88,14 +91,22 @@ body{
                 @method('PUT')
 
                 <div class="row g-3">
+<div class="col-md-4">
+    <label class="form-label">ชื่อผู้ใช้</label>
 
-                    <div class="col-md-6">
+    <input type="text"
+           name="username"
+           class="form-control"
+           value="{{ old('username', $user->register_User) }}"
+           required>
+</div>
+                    <div class="col-md-4">
                         <label class="form-label">ชื่อ</label>
                         <input type="text" name="first_name" class="form-control"
                                value="{{ old('first_name', $user->register_Name) }}" required>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label">นามสกุล</label>
                         <input type="text" name="last_name" class="form-control"
                                value="{{ old('last_name', $user->register_Same) }}" required>
@@ -163,6 +174,16 @@ body{
     </div>
 
 </div>
-
+@if($errors->any())
+<script>
+Swal.fire({
+    icon: 'warning',
+    title: 'ข้อมูลไม่ถูกต้อง',
+    html: `{!! implode('<br>', $errors->all()) !!}`,
+    confirmButtonColor: '#0B7F6F',
+    confirmButtonText: 'ตกลง'
+});
+</script>
+@endif
 </body>
 </html>

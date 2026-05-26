@@ -762,15 +762,34 @@ body{
                 <span>Export Excel</span>
             </a>
 
-            <a href="{{ route('death_summary.manage') }}" class="btn btn-soft">
-                <i class="bi bi-pencil-square"></i>
-                <span>จัดการข้อมูล</span>
-            </a>
+           @php
+$canManageData =
+    (session('login_type') ?? session('user_role')) === 'admin'
+    || in_array(session('user_agency'), [
+        'องค์การบริหารส่วนจังหวัดพัทลุง',
+        'สำนักงานสาธารณสุขจังหวัดพัทลุง',
+        'มหาวิทยาลัยทักษิณ',
+        'หน่วยงานภาครัฐอื่น ๆ',
+        'ดูแลระบบ',
+    ]);
+@endphp
 
-            <button type="button" class="btn btn-soft" data-bs-toggle="modal" data-bs-target="#importExcelModal">
-                <i class="bi bi-cloud-arrow-up-fill"></i>
-                <span>Import Excel</span>
-            </button>
+@if($canManageData)
+
+<a href="{{ route('death_summary.manage') }}" class="btn btn-soft">
+    <i class="bi bi-pencil-square"></i>
+    <span>จัดการข้อมูล</span>
+</a>
+
+<button type="button"
+        class="btn btn-soft"
+        data-bs-toggle="modal"
+        data-bs-target="#importExcelModal">
+    <i class="bi bi-cloud-arrow-up-fill"></i>
+    <span>Import Excel</span>
+</button>
+
+@endif
 
             <a href="{{ route('health.death_dashboard') }}" class="btn btn-soft">
                 <i class="bi bi-arrow-clockwise me-1"></i>

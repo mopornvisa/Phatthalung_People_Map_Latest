@@ -208,12 +208,7 @@ data-bs-toggle="dropdown">
 
     <ul class="dropdown-menu submenu shadow">
 
-        <li>
-            <a class="dropdown-item" href="{{ route('housing.dashboard') }}">
-                <i class="bi bi-house-check-fill me-2"></i>
-                ระบบข้อมูลที่อยู่อาศัย
-            </a>
-        </li>
+        
 
         <li>
             <a class="dropdown-item" href="{{ route('household_64') }}">
@@ -314,7 +309,8 @@ data-bs-toggle="dropdown">
 
 <li class="nav-item">
 <a class="nav-link {{ request()->routeIs('welfare.index') ? 'active' : '' }}"
-href="{{ route('welfare.index') }}">
+href="{{ route('welfare.index') }}"
+data-no-loading="1">
 <i class="bi bi-gift-fill me-1"></i>
 สวัสดิการ
 </a>
@@ -322,7 +318,9 @@ href="{{ route('welfare.index') }}">
 
 @if($householdUrl)
 <li class="nav-item">
-<a class="nav-link" href="{{ $householdUrl }}">
+<a class="nav-link"
+   href="{{ $householdUrl }}"
+   data-no-loading="1">
 <i class="bi bi-people-fill me-1"></i>
 ครัวเรือน
 </a>

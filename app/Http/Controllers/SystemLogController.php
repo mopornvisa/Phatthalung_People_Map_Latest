@@ -15,6 +15,11 @@ class SystemLogController extends Controller
 
         $query = SystemLog::query();
 
+        // ถ้าไม่ใช่ admin ให้เห็นเฉพาะ log ของหน่วยงานตัวเอง
+        if ((session('login_type') ?? session('user_role')) !== 'admin') {
+            $query->where('agency', session('user_agency'));
+        }
+
         if ($keyword !== '') {
             $query->where(function ($q) use ($keyword) {
                 $q->where('username', 'like', "%{$keyword}%")
@@ -34,7 +39,13 @@ class SystemLogController extends Controller
             $query->whereDate('created_at', $date);
         }
 
-        $actions = SystemLog::select('action')
+        $actions = SystemLog::select('action');
+
+        if ((session('login_type') ?? session('user_role')) !== 'admin') {
+            $actions->where('agency', session('user_agency'));
+        }
+
+        $actions = $actions
             ->distinct()
             ->orderBy('action')
             ->pluck('action');

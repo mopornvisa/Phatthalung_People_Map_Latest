@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Register;
+use App\Models\SystemLog;
 use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
@@ -58,6 +59,8 @@ class ProfileController extends Controller
             'username.unique'   => 'ชื่อผู้ใช้นี้ถูกใช้งานแล้ว',
         ]);
 
+        $oldUsername = $user->register_User;
+
         $user->register_User   = $request->username;
         $user->register_Name   = $request->first_name;
         $user->register_Same   = $request->last_name;
@@ -80,6 +83,34 @@ class ProfileController extends Controller
             'user_agency'    => $user->register_Agency,
         ]);
 
-        return back()->with('success', 'อัปเดตข้อมูลสำเร็จ');
+        $this->logActivity(
+            'แก้ไขข้อมูลส่วนตัว',
+            'แก้ไขข้อมูลผู้ใช้: ' . $oldUsername . ' เป็น ' . $user->register_User
+        );
+
+        if ($changePassword) {
+            $this->logActivity(
+                'เปลี่ยนรหัสผ่าน',
+                'ผู้ใช้เปลี่ยนรหัสผ่านสำเร็จ'
+            );
+        }
+
+        return redirect()
+    ->route('home')
+    ->with('success', 'อัปเดตข้อมูลสำเร็จ');
+    }
+
+    private function logActivity($action, $detail = null)
+    {
+        SystemLog::create([
+            'user_id'    => session('user_id'),
+            'username'   => session('username') ?? session('login_user'),
+            'role'       => session('user_role') ?? session('login_type'),
+            'agency'     => session('user_agency'),
+            'action'     => $action,
+            'detail'     => $detail,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
     }
 }

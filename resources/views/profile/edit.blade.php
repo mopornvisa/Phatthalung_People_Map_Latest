@@ -32,7 +32,7 @@ body{font-family:'Prompt',sans-serif;background:#f4f7f7;font-size:14px;}
         <div class="card-head d-flex justify-content-between align-items-center">
             <h4><i class="bi bi-person-lines-fill me-2"></i>แก้ไขข้อมูลส่วนตัว</h4>
 
-            <a href="{{ url('/') }}" class="btn btn-light border rounded-3">
+            <a href="{{ route('home') }}" class="btn btn-light border rounded-3">
                 <i class="bi bi-arrow-left me-1"></i>กลับ
             </a>
         </div>
@@ -85,13 +85,13 @@ body{font-family:'Prompt',sans-serif;background:#f4f7f7;font-size:14px;}
                                value="{{ old('phone', $user->register_Phone) }}">
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label">เลขบัตรประชาชน</label>
                         <input type="text" name="citizen_id" maxlength="13" class="form-control"
                                value="{{ old('citizen_id', $user->register_Number) }}">
                     </div>
 
-                    <div class="col-md-6">
+                     <div class="col-md-4">
                         <label class="form-label">ประเภท/หน่วยงาน</label>
                         <select name="agency_id" class="form-select" required>
                             @foreach([
@@ -99,13 +99,25 @@ body{font-family:'Prompt',sans-serif;background:#f4f7f7;font-size:14px;}
                                 'องค์การบริหารส่วนจังหวัดพัทลุง',
                                 'สำนักงานสาธารณสุขจังหวัดพัทลุง',
                                 'มหาวิทยาลัยทักษิณ',
-                                'หน่วยงานภาครัฐอื่น ๆ'
+                                'หน่วยงานภาครัฐอื่น ๆ',
+                                'ดูแลระบบ'
                             ] as $agency)
                                 <option value="{{ $agency }}"
                                     {{ old('agency_id', $user->register_Agency) == $agency ? 'selected' : '' }}>
                                     {{ $agency }}
                                 </option>
                             @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">สิทธิ์</label>
+                        <select name="role" class="form-select" required>
+                            <option value="user" {{ old('role', $user->register_Type) == 'user' ? 'selected' : '' }}>
+                                User
+                            </option>
+                            <option value="admin" {{ old('role', $user->register_Type) == 'admin' ? 'selected' : '' }}>
+                                Admin
+                            </option>
                         </select>
                     </div>
 
@@ -186,7 +198,7 @@ body{font-family:'Prompt',sans-serif;background:#f4f7f7;font-size:14px;}
 
 </div>
                 <div class="d-flex justify-content-end gap-2 mt-4">
-                    <a href="{{ url('/') }}" class="btn btn-light border px-4">ยกเลิก</a>
+                    <a href="{{ route('home') }}" class="btn btn-light border px-4">ยกเลิก</a>
 
                     <button type="submit" class="btn btn-save px-4">
                         <i class="bi bi-save me-1"></i>บันทึก

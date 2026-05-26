@@ -35,7 +35,8 @@ class WelfareController extends Controller
             'cid'             => $data['cid'],
             'survey_year'     => $data['survey_year'],
             'agey'            => $data['agey'],
-            'age_range'       => $data['age_range'],
+            'age_min'          => $data['age_min'],
+            'age_max'          => $data['age_max'],
             'sex'             => $data['sex'],
 
             'counts'          => $data['counts'],
@@ -212,7 +213,8 @@ $COL_HOUSE_SURVEY  = $pickMainCol(['HC'], null);
         $cid         = trim((string) $request->get('cid', ''));
         $survey_year = trim((string) $request->get('survey_year', ''));
         $agey        = trim((string) $request->get('agey', ''));
-        $age_range   = trim((string) $request->get('age_range', ''));
+        $age_min = (int) $request->get('age_min', 0);
+$age_max = (int) $request->get('age_max', 100);
         $sex         = trim((string) $request->get('sex', ''));
 
         if ($welfare !== 'received') $welfare_type = [];
@@ -316,7 +318,8 @@ $isUnknownOnly = in_array('unknown', $welfare_type, true);
             'lname'         => $lname,
             'cid'           => $cid,
             'survey_year'   => $survey_year,
-            'age_range'     => $age_range,
+            'age_min'       => $age_min,
+            'age_max'       => $age_max,
             'sex'           => $sex,
         ], fn($v) => $v !== '' && $v !== [] && $v !== null);
 
@@ -385,7 +388,7 @@ $isUnknownOnly = in_array('unknown', $welfare_type, true);
             $q,
             $province, $district, $subdistrict,
             $survey_year, $house_id, $fname, $lname, $cid,
-            $agey, $age_range, $sex,
+            $agey, $age_min, $age_max, $sex,
             $picked, $welfare, $welfare_match, $isUnknownOnly,
             $parseAgeRange, $trim, $hasNumericValueCondition,
             $COL_HOUSE, $COL_FNAME, $COL_LNAME, $COL_CID, $COL_YEAR, $COL_AGE, $COL_SEX,
@@ -641,7 +644,8 @@ $rows = $forExport
             'cid'             => $cid,
             'survey_year'     => $survey_year,
             'agey'            => $agey,
-            'age_range'       => $age_range,
+            'age_min'         => $age_min,
+            'age_max'         => $age_max,
             'sex'             => $sex,
 
             'counts'          => $counts,
@@ -661,7 +665,7 @@ $rows = $forExport
         $q,
         $province, $district, $subdistrict,
         $survey_year, $house_id, $fname, $lname, $cid,
-        $agey, $age_range, $sex,
+        $agey, $age_min, $age_max, $sex,
         $picked, $welfare, $welfare_match, $isUnknownOnly,
         $parseAgeRange, $trim, $hasNumericValueCondition,
         $COL_HOUSE, $COL_FNAME, $COL_LNAME, $COL_CID, $COL_YEAR, $COL_AGE, $COL_SEX,
@@ -681,13 +685,15 @@ $rows = $forExport
             $q->whereRaw($colRef('u', $COL_YEAR)." = ?", [(int)$survey_year]);
         }
 
-        [$ageMin, $ageMax] = $parseAgeRange($age_range);
         if ($COL_AGE) {
             $ageExpr = $trim($colRef('u', $COL_AGE));
-            if ($ageMin !== null && $ageMax !== null) {
-                $q->whereRaw("TRY_CONVERT(int, $ageExpr) BETWEEN ? AND ?", [$ageMin, $ageMax]);
-            } elseif ($ageMin !== null && $ageMax === null) {
-                $q->whereRaw("TRY_CONVERT(int, $ageExpr) >= ?", [$ageMin]);
+
+            if ($age_min > 0 || $age_max < 100) {
+                if ($age_max >= 100) {
+                    $q->whereRaw("TRY_CONVERT(int, $ageExpr) >= ?", [$age_min]);
+                } else {
+                    $q->whereRaw("TRY_CONVERT(int, $ageExpr) BETWEEN ? AND ?", [$age_min, $age_max]);
+                }
             } elseif ($agey !== '') {
                 ctype_digit($agey)
                     ? $q->whereRaw("$ageExpr = ?", [$agey])

@@ -687,6 +687,17 @@ Swal.fire({
 });
 </script>
 @endif
+@if(session('error'))
+<script>
+Swal.fire({
+    icon: 'error',
+    title: 'ไม่สามารถดำเนินการได้',
+    text: '{{ session('error') }}',
+    confirmButtonColor: '#dc2626',
+    confirmButtonText: 'ตกลง'
+});
+</script>
+@endif
 
 <script>
 document.querySelectorAll('.delete-form').forEach(form => {

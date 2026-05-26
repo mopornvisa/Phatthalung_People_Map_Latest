@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\SystemLog;
 use App\Exports\DeathDashboardExport;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -56,22 +57,15 @@ class DeathDashboardController extends Controller
         ]);
 
         $ageGroupMap = [
-            '0-5' => [
-                '0-5', '0-5 ปี',
-                '0', '1', '2', '3', '4', '5',
-            ],
+            '0-5' => ['0-5','0-5 ปี','0','1','2','3','4','5'],
             '6-24' => [
-                '6-24', '6-24 ปี',
-                '6', '7', '8', '9', '10', '11', '12',
-                '13', '14', '15', '16', '17', '18', '19',
-                '20', '21', '22', '23', '24',
+                '6-24','6-24 ปี',
+                '6','7','8','9','10','11','12',
+                '13','14','15','16','17','18',
+                '19','20','21','22','23','24',
             ],
-            '25-59' => [
-                '25-59', '25-59 ปี',
-            ],
-            '60+' => [
-                '60+', '60 ปีขึ้นไป',
-            ],
+            '25-59' => ['25-59','25-59 ปี'],
+            '60+' => ['60+','60 ปีขึ้นไป'],
         ];
 
         $baseQuery = $conn->table($table);
@@ -96,7 +90,6 @@ class DeathDashboardController extends Controller
             $baseQuery->whereIn('age_group', $ageGroupMap[$selectedAgeGroup]);
         }
 
-        // ✅ อัปเดตข้อมูลล่าสุดจาก updated_at จริง ตามเงื่อนไขที่กรอง
         $lastUpdate = (clone $baseQuery)->max('updated_at');
 
         $totalDeaths = (clone $baseQuery)->sum('death_total');
@@ -243,6 +236,15 @@ class DeathDashboardController extends Controller
 
     public function export(Request $request)
     {
+        if (!$this->canManageData()) {
+            return back()->with('error', 'คุณไม่มีสิทธิ์ Export ข้อมูล');
+        }
+
+        $this->logActivity(
+            'Export ข้อมูลการตาย',
+            'Export รายงานข้อมูลการตายจังหวัดพัทลุง'
+        );
+
         $year      = trim((string) $request->get('year', ''));
         $district  = trim((string) $request->get('district', ''));
         $gender    = trim((string) $request->get('gender', ''));
@@ -271,5 +273,34 @@ class DeathDashboardController extends Controller
             ),
             $fileName
         );
+    }
+
+    private function canManageData()
+    {
+        $agency = session('user_agency');
+        $role   = session('login_type') ?? session('user_role');
+
+        return $role === 'admin'
+            || in_array($agency, [
+                'องค์การบริหารส่วนจังหวัดพัทลุง',
+                'สำนักงานสาธารณสุขจังหวัดพัทลุง',
+                'มหาวิทยาลัยทักษิณ',
+                'หน่วยงานภาครัฐอื่น ๆ',
+                'ดูแลระบบ',
+            ]);
+    }
+
+    private function logActivity($action, $detail = null)
+    {
+        SystemLog::create([
+            'user_id'    => session('user_id'),
+            'username'   => session('username') ?? session('login_user'),
+            'role'       => session('user_role') ?? session('login_type'),
+            'agency'     => session('user_agency'),
+            'action'     => $action,
+            'detail'     => $detail,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
     }
 }
