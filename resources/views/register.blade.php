@@ -245,12 +245,14 @@ body{
                     เบอร์โทรศัพท์
                 </label>
 
-                <input type="tel"
-                       name="phone"
-                       value="{{ old('phone') }}"
-                       class="form-control"
-                       placeholder="0812345678"
-                       required>
+              <input type="tel"
+       name="phone"
+       value="{{ old('phone') }}"
+       maxlength="10"
+       pattern="[0-9]{10}"
+       class="form-control"
+       placeholder="กรอกเบอร์โทรศัพท์ 10 หลัก"
+       required>
             </div>
 
             <div class="col-md-6">
@@ -263,7 +265,7 @@ body{
                        name="email"
                        value="{{ old('email') }}"
                        class="form-control"
-                       placeholder="example@email.com"
+                       placeholder="อีเมล"
                        required>
             </div>
 
@@ -275,33 +277,35 @@ body{
 
                 <select name="agency_id" class="form-select" required>
 
-                    <option value="">
-                        -- เลือกประเภท/หน่วยงาน --
-                    </option>
+    <option value="">
+        -- เลือกประเภท/หน่วยงาน --
+    </option>
 
-                    <option value="บุคคลทั่วไป">บุคคลทั่วไป</option>
+    <option value="บุคคลทั่วไป">บุคคลทั่วไป</option>
 
-                    <option value="องค์การบริหารส่วนจังหวัดพัทลุง">
-                        องค์การบริหารส่วนจังหวัดพัทลุง
-                    </option>
+    {{--
+    <option value="องค์การบริหารส่วนจังหวัดพัทลุง">
+        องค์การบริหารส่วนจังหวัดพัทลุง
+    </option>
 
-                    <option value="สำนักงานสาธารณสุขจังหวัดพัทลุง">
-                        สำนักงานสาธารณสุขจังหวัดพัทลุง
-                    </option>
+    <option value="สำนักงานสาธารณสุขจังหวัดพัทลุง">
+        สำนักงานสาธารณสุขจังหวัดพัทลุง
+    </option>
 
-                    <option value="มหาวิทยาลัยทักษิณ">
-                        มหาวิทยาลัยทักษิณ
-                    </option>
+    <option value="มหาวิทยาลัยทักษิณ">
+        มหาวิทยาลัยทักษิณ
+    </option>
+    --}}
 
-                    <option value="หน่วยงานภาครัฐอื่น ๆ">
-                        หน่วยงานภาครัฐอื่น ๆ
-                    </option>
+    <option value="หน่วยงานภาครัฐอื่น ๆ">
+        หน่วยงานภาครัฐอื่น ๆ
+    </option>
 
-                    <option value="ดูแลระบบ">
-                        ดูแลระบบ
-                    </option>
+    <option value="ดูแลระบบ">
+        ดูแลระบบ
+    </option>
 
-                </select>
+</select>
             </div>
 
         </div>

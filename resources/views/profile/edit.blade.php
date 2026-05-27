@@ -20,6 +20,11 @@ body{font-family:'Prompt',sans-serif;background:#f4f7f7;font-size:14px;}
 .form-control,.form-select{height:42px;border-radius:10px;font-size:13px;}
 .btn-save{background:#0B7F6F;color:white;border-radius:10px;font-weight:600;}
 .btn-save:hover{background:#09685C;color:white;}
+input[disabled]{
+    background:#f1f5f9!important;
+    color:#64748b!important;
+    cursor:not-allowed!important;
+}
 </style>
 </head>
 
@@ -75,13 +80,22 @@ body{font-family:'Prompt',sans-serif;background:#f4f7f7;font-size:14px;}
 
                     <div class="col-md-6">
                         <label class="form-label">อีเมล</label>
-                        <input type="email" name="email" class="form-control"
-                               value="{{ old('email', $user->register_Gmail) }}" required>
+                        <input type="email"
+                               name="email"
+                               class="form-control"
+                               placeholder="กรอกอีเมล"
+                               value="{{ old('email', $user->register_Gmail) }}"
+                               required>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">เบอร์โทร</label>
-                        <input type="text" name="phone" class="form-control"
+                        <input type="tel"
+                               name="phone"
+                               class="form-control"
+                               maxlength="10"
+                               pattern="[0-9]{10}"
+                               placeholder="กรอกเบอร์โทรศัพท์ 10 หลัก"
                                value="{{ old('phone', $user->register_Phone) }}">
                     </div>
 
@@ -93,32 +107,27 @@ body{font-family:'Prompt',sans-serif;background:#f4f7f7;font-size:14px;}
 
                      <div class="col-md-4">
                         <label class="form-label">ประเภท/หน่วยงาน</label>
-                        <select name="agency_id" class="form-select" required>
-                            @foreach([
-                                'บุคคลทั่วไป',
-                                'องค์การบริหารส่วนจังหวัดพัทลุง',
-                                'สำนักงานสาธารณสุขจังหวัดพัทลุง',
-                                'มหาวิทยาลัยทักษิณ',
-                                'หน่วยงานภาครัฐอื่น ๆ',
-                                'ดูแลระบบ'
-                            ] as $agency)
-                                <option value="{{ $agency }}"
-                                    {{ old('agency_id', $user->register_Agency) == $agency ? 'selected' : '' }}>
-                                    {{ $agency }}
-                                </option>
-                            @endforeach
-                        </select>
+
+                        <input type="text"
+                               class="form-control"
+                               value="{{ $user->register_Agency }}"
+                               disabled>
+
+                        <input type="hidden"
+                               name="agency_id"
+                               value="{{ $user->register_Agency }}">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">สิทธิ์</label>
-                        <select name="role" class="form-select" required>
-                            <option value="user" {{ old('role', $user->register_Type) == 'user' ? 'selected' : '' }}>
-                                User
-                            </option>
-                            <option value="admin" {{ old('role', $user->register_Type) == 'admin' ? 'selected' : '' }}>
-                                Admin
-                            </option>
-                        </select>
+
+                        <input type="text"
+                               class="form-control"
+                               value="{{ ucfirst($user->register_Type) }}"
+                               disabled>
+
+                        <input type="hidden"
+                               name="role"
+                               value="{{ $user->register_Type }}">
                     </div>
 
                 </div>

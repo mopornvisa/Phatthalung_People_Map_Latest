@@ -125,23 +125,34 @@ body{
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label">ประเภท/หน่วยงาน</label>
-                        <select name="agency_id" class="form-select" required>
-                            @foreach([
-                                'บุคคลทั่วไป',
-                                'องค์การบริหารส่วนจังหวัดพัทลุง',
-                                'สำนักงานสาธารณสุขจังหวัดพัทลุง',
-                                'มหาวิทยาลัยทักษิณ',
-                                'หน่วยงานภาครัฐอื่น ๆ',
-                                'ดูแลระบบ'
-                            ] as $agency)
-                                <option value="{{ $agency }}"
-                                    {{ old('agency_id', $user->register_Agency) == $agency ? 'selected' : '' }}>
-                                    {{ $agency }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+    <label class="form-label">ประเภท/หน่วยงาน</label>
+
+    <select name="agency_id" class="form-select" required>
+        @foreach([
+
+            'บุคคลทั่วไป',
+
+            /*
+            'องค์การบริหารส่วนจังหวัดพัทลุง',
+            'สำนักงานสาธารณสุขจังหวัดพัทลุง',
+            'มหาวิทยาลัยทักษิณ',
+            */
+
+            'หน่วยงานภาครัฐอื่น ๆ',
+            'ดูแลระบบ'
+
+        ] as $agency)
+
+            <option value="{{ $agency }}"
+                {{ old('agency_id', $user->register_Agency) == $agency ? 'selected' : '' }}>
+
+                {{ $agency }}
+
+            </option>
+
+        @endforeach
+    </select>
+</div>
 
                     <div class="col-md-6">
                         <label class="form-label">สิทธิ์</label>

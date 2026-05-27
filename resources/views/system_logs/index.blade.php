@@ -149,7 +149,40 @@ body{
     }
 
 }
+/* ===== Pagination ===== */
 
+.pagination{
+    gap:8px;
+}
+
+.page-item .page-link{
+    border:none;
+    min-width:42px;
+    height:42px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:14px!important;
+    color:#0B5B6B;
+    font-weight:700;
+    background:#fff;
+    box-shadow:0 4px 12px rgba(15,23,42,.05);
+}
+
+.page-item.active .page-link{
+    background:linear-gradient(135deg,#0B7F6F,#0B5B6B);
+    color:#fff;
+}
+
+.page-item .page-link:hover{
+    background:#eef8f6;
+    color:#0B7F6F;
+}
+
+.page-item.disabled .page-link{
+    background:#f8fafc;
+    color:#94a3b8;
+}
 </style>
 </head>
 
@@ -416,7 +449,7 @@ body{
     </div>
 
     <div class="mt-3">
-        {{ $logs->links() }}
+        {{ $logs->onEachSide(1)->links('pagination::bootstrap-5') }}
     </div>
 
 </div>
