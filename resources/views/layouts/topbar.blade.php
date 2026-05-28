@@ -195,31 +195,17 @@ data-bs-toggle="dropdown">
                     ด้านสวัสดิการ
                 </a>
             </li>
-<li class="dropdown-submenu position-relative">
 
-    <a class="dropdown-item d-flex justify-content-between align-items-center" href="#">
-        <span>
-            <i class="bi bi-house-heart-fill me-2"></i>
-            ด้านที่อยู่อาศัยและสาธารณูปโภค
-        </span>
 
-        <i class="bi bi-chevron-right small"></i>
-    </a>
-
-    <ul class="dropdown-menu submenu shadow">
-
-        
-
-        <li>
+    <li>
             <a class="dropdown-item" href="{{ route('household_64') }}">
                 <i class="bi bi-people-fill me-2"></i>
-                ข้อมูลครัวเรือน
+               ด้านครัวเรือน
             </a>
         </li>
+   
 
-    </ul>
 
-</li>
         </ul>
     </li>
 
@@ -394,7 +380,19 @@ Admin Dashboard
 </a>
 </li>
 
+<li>
+<a class="dropdown-item"
+   href="{{ asset('images/ppm-manual.pdf') }}"
+   target="_blank">
+
+<i class="bi bi-book-half me-2"></i>
+คู่มือการใช้งานระบบ
+
+</a>
+</li>
+
 <li><hr class="dropdown-divider"></li>
+
 
 <li>
 <a class="dropdown-item text-danger"
@@ -432,6 +430,16 @@ data-bs-toggle="dropdown">
 <a class="dropdown-item" href="{{ url('/register') }}">
 <i class="bi bi-person-plus me-2"></i>
 ลงทะเบียน
+</a>
+</li>
+<li>
+<a class="dropdown-item"
+  href="{{ asset('images/ppm-manual.pdf') }}"
+   target="_blank">
+
+<i class="bi bi-book-half me-2"></i>
+คู่มือการใช้งานระบบ
+
 </a>
 </li>
 </ul>
