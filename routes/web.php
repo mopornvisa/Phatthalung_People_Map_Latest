@@ -380,28 +380,36 @@ Route::prefix('economy')->group(function () {
 */
 
 Route::prefix('forest-resources')->group(function () {
+
+    // ทุกคนที่ Login ดูข้อมูลได้
     Route::get('/', [ForestResourceController::class, 'index'])
         ->name('forest.resources.index');
 
-    Route::get('/manage', [ForestResourceController::class, 'manage'])
-        ->name('forest.resources.manage');
+    Route::get('/export', [ForestResourceController::class, 'export'])
+        ->name('forest.resources.export');
 
-    Route::post('/store', [ForestResourceController::class, 'store'])
-        ->name('forest.resources.store');
+    // Admin เท่านั้น
+    Route::middleware(['admin'])->group(function () {
 
-    Route::post('/import', [ForestResourceController::class, 'import'])
-        ->name('forest.resources.import');
+        Route::get('/manage', [ForestResourceController::class, 'manage'])
+            ->name('forest.resources.manage');
 
-    Route::put('/{id}', [ForestResourceController::class, 'update'])
-        ->name('forest.resources.update');
+        Route::post('/store', [ForestResourceController::class, 'store'])
+            ->name('forest.resources.store');
 
-    Route::delete('/{id}', [ForestResourceController::class, 'destroy'])
-        ->name('forest.resources.destroy');
+        Route::post('/import', [ForestResourceController::class, 'import'])
+            ->name('forest.resources.import');
 
-    Route::post('/bulk-destroy', [ForestResourceController::class, 'bulkDestroy'])
-        ->name('forest.resources.bulk_destroy');
+        Route::put('/{id}', [ForestResourceController::class, 'update'])
+            ->name('forest.resources.update');
+
+        Route::delete('/{id}', [ForestResourceController::class, 'destroy'])
+            ->name('forest.resources.destroy');
+
+        Route::post('/bulk-destroy', [ForestResourceController::class, 'bulkDestroy'])
+            ->name('forest.resources.bulk_destroy');
+    });
 });
-
 /*
 |--------------------------------------------------------------------------
 | Admin Users

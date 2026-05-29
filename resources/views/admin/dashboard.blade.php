@@ -232,17 +232,7 @@ body{
             </div>
         </div>
 
-        <div class="d-flex gap-2 flex-wrap">
-            <a href="{{ route('admin.users.index') }}" class="btn btn-light hero-action px-4">
-                <i class="bi bi-people-fill me-1"></i>
-                จัดการผู้ใช้
-            </a>
-
-            <a href="{{ route('system.logs.index') }}" class="btn btn-outline-light hero-action px-4">
-                <i class="bi bi-clock-history me-1"></i>
-                System Logs
-            </a>
-        </div>
+        
     </div>
 
     <div class="row g-3 mb-4">
@@ -312,9 +302,7 @@ body{
                 กิจกรรมล่าสุด
             </div>
 
-            <a href="{{ route('system.logs.index') }}" class="btn btn-sm btn-success rounded-pill px-3 fw-bold">
-                ดูทั้งหมด
-            </a>
+            
         </div>
 
         <div class="table-responsive">

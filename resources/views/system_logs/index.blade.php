@@ -205,26 +205,7 @@ body{
             </div>
         </div>
 
-        <div class="d-flex gap-2 flex-wrap">
-
-            <a href="{{ route('admin.dashboard') }}"
-               class="btn btn-light rounded-pill px-4 fw-bold">
-
-                <i class="bi bi-speedometer2 me-1"></i>
-                Dashboard
-
-            </a>
-
-            <a href="{{ route('admin.users.index') }}"
-               class="btn btn-outline-light rounded-pill px-4 fw-bold">
-
-                <i class="bi bi-people-fill me-1"></i>
-                Users
-
-            </a>
-
-        </div>
-
+              
     </div>
 
     <form method="GET" class="filter-card">

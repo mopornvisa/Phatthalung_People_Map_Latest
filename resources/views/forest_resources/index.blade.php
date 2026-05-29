@@ -664,13 +664,14 @@ $canManageData =
     <span>Export Excel</span>
 </a>
 
+@if(session('user_role') == 'admin')
+
 <a href="{{ route('forest.resources.manage') }}"
    class="btn btn-soft">
-
     <i class="bi bi-pencil-square me-1"></i>
     <span>จัดการข้อมูล</span>
-
 </a>
+
 <button type="button"
         class="btn btn-soft"
         data-bs-toggle="modal"
@@ -678,6 +679,8 @@ $canManageData =
     <i class="bi bi-cloud-arrow-up-fill"></i>
     <span>Import Excel</span>
 </button>
+
+@endif
 @endif
                         <a href="{{ route('forest.resources.index') }}" class="btn btn-soft">
                             <i class="bi bi-arrow-clockwise me-1"></i>
