@@ -39,6 +39,7 @@ use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\SystemLogController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Health43Controller;
 
 /*
 |--------------------------------------------------------------------------
@@ -459,3 +460,10 @@ Route::get('/household-64/dashboard', [Household64Controller::class, 'dashboard'
 
 Route::get('/household-64', [Household64Controller::class, 'index'])
     ->name('household_64');
+
+Route::get('/health43', [Health43Controller::class, 'index'])
+    ->name('health43.index');
+Route::get(
+    '/forest-resources/template',
+    [ForestResourceController::class, 'downloadTemplate']
+)->name('forest.resources.template');

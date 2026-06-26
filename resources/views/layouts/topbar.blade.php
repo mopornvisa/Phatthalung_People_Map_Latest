@@ -188,6 +188,15 @@ data-bs-toggle="dropdown">
                     ด้านสุขภาพ
                 </a>
             </li>
+            <li>
+    <a class="dropdown-item {{ request()->routeIs('health43.index') ? 'active-dropdown' : '' }}"
+       href="{{ route('health43.index') }}">
+
+        <i class="bi bi-folder2-open me-2"></i>
+        43 แฟ้ม
+
+    </a>
+</li>
 
             <li>
                 <a class="dropdown-item" href="{{ route('welfare.index') }}">
@@ -461,6 +470,7 @@ document.addEventListener('DOMContentLoaded', function(){
    const protectedPaths = [
     '{{ route("dashboard") }}',
     '{{ route("health_status") }}',
+    '{{ route("health43.index") }}',
     '{{ route("welfare.index") }}',
     '{{ route("housing.dashboard") }}',
     '{{ route("household_64") }}',

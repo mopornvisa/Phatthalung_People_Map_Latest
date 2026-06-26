@@ -10,10 +10,8 @@ class ForestResourceExport implements FromView
 {
     public function view(): View
     {
-        $rows = ForestResource::orderByDesc('forest_area')->get();
-
         return view('exports.forest_resources_excel', [
-            'rows' => $rows,
+            'rows' => ForestResource::orderByDesc('forest_area')->get(),
             'exportDate' => now()->format('d/m/Y H:i'),
         ]);
     }

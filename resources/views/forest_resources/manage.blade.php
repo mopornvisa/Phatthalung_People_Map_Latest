@@ -445,14 +445,27 @@ style="width:40px;height:40px;background:#dcfce7;color:#15803d;">
 <strong>⚠️ ข้อกำหนด</strong><br>
 • หัวตารางต้องตรงตามตัวอย่าง<br>
 • รองรับไฟล์ .xlsx .xls .csv<br>
-• ระบบจะล้างข้อมูลเดิมก่อนนำเข้าใหม่
+• ระบบจะไม่ลบข้อมูลเดิม<br>
+• ข้อมูลซ้ำจะไม่ถูกบันทึก<br>
+• ระบบจะแจ้งแถวที่ข้อมูลไม่ครบหรือผิดรูปแบบ
 </div>
 </div>
 
 <div class="col-lg-6">
 <div class="import-box mb-3">
 <strong>📋 หัวตารางที่ถูกต้อง</strong>
-<div class="mt-2" style="font-family:monospace;">ชื่อป่า | จำนวนป่า | พื้นที่ป่าไม้</div>
+
+<div class="mt-2 mb-3" style="font-family:monospace;">
+ชื่อป่า | จำนวนป่า | พื้นที่ป่าไม้
+</div>
+
+<a href="{{ route('forest.resources.template') }}"
+   class="btn btn-success btn-sm">
+
+    <i class="bi bi-file-earmark-excel-fill me-1"></i>
+    ดาวน์โหลดไฟล์ตัวอย่าง Excel
+
+</a>
 </div>
 
 <div class="import-box mb-3">
@@ -751,36 +764,70 @@ bulkDeleteBtn?.addEventListener('click', function(){
 </script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-@if(session('success'))
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    Swal.fire({
-        icon: 'success',
-        title: 'สำเร็จ',
-        text: '{{ session('success') }}',
-        confirmButtonText: 'ตกลง',
-        confirmButtonColor: '#16a34a',
-        backdrop: 'rgba(15,23,42,0.6)',
-        allowOutsideClick: false,
-        allowEscapeKey: false
-    });
-});
-</script>
-@endif
 
-@if($errors->any())
+@if(
+    session()->has('success') ||
+    session()->has('import_success_count') ||
+    session()->has('import_errors') ||
+    session()->has('duplicate_forests') ||
+    $errors->any()
+)
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
+    let html = '';
+
+    @if(session('success'))
+    html += `
+    <div class="alert alert-success text-start mb-2">
+        ✅ {{ session('success') }}
+    </div>`;
+    @endif
+
+    @if(session()->has('import_success_count'))
+    html += `
+    <div class="alert alert-success text-start mb-2">
+        ✅ นำเข้าสำเร็จ {{ session('import_success_count',0) }} รายการ
+    </div>`;
+    @endif
+
+    @if(session('import_errors'))
+    html += `
+    <div class="alert alert-danger text-start mb-2">
+        <b>❌ ข้อมูลไม่ครบหรือไม่ถูกต้อง</b><br><br>
+        {!! implode('<br>', session('import_errors')) !!}
+    </div>`;
+    @endif
+
+    @if(session('duplicate_forests'))
+    html += `
+    <div class="alert alert-warning text-start mb-2">
+        <b>⚠️ ข้อมูลซ้ำ ไม่ได้บันทึก</b><br><br>
+        {!! implode('<br>', session('duplicate_forests')) !!}
+    </div>`;
+    @endif
+
+    @if($errors->any())
+    html += `
+    <div class="alert alert-danger text-start mb-2">
+        ❌ {{ $errors->first() }}
+    </div>`;
+    @endif
+
     Swal.fire({
-        icon: 'error',
-        title: 'ไม่สำเร็จ',
-        text: '{{ $errors->first() }}',
+        icon: 'info',
+        title: 'ผลการนำเข้าข้อมูล',
+        html: html,
+        width: 850,
         confirmButtonText: 'ตกลง',
-        confirmButtonColor: '#dc2626',
+        confirmButtonColor: '#0F766E',
         backdrop: 'rgba(15,23,42,0.6)'
     });
+
 });
 </script>
+
 @endif
 </body>
 </html>

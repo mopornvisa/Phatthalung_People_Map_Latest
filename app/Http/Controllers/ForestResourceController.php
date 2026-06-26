@@ -118,33 +118,38 @@ class ForestResourceController extends Controller
             ->with('success', 'บันทึกข้อมูลป่าไม้สำเร็จ');
     }
 
-    public function import(Request $request)
-    {
-        if (!$this->canManageData()) {
-            return back()->with('error', 'คุณไม่มีสิทธิ์นำเข้าข้อมูล');
-        }
-
-        $request->validate([
-            'excel_file' => 'required|file|mimes:xlsx,xls,csv',
-        ]);
-
-        ForestResource::truncate();
-
-        Excel::import(
-            new ForestResourceImport,
-            $request->file('excel_file')
-        );
-
-        $this->logActivity(
-            'Import ข้อมูลป่าไม้',
-            'นำเข้าข้อมูลทรัพยากรป่าไม้จากไฟล์ Excel'
-        );
-
-        return redirect()
-            ->route('forest.resources.manage')
-            ->with('success', 'นำเข้าข้อมูลสำเร็จ');
+public function import(Request $request)
+{
+    if (!$this->canManageData()) {
+        return back()->with('error', 'คุณไม่มีสิทธิ์นำเข้าข้อมูล');
     }
 
+    $request->validate([
+        'excel_file' => 'required|file|mimes:xlsx,xls,csv',
+    ]);
+
+    Excel::import(
+        new ForestResourceImport,
+        $request->file('excel_file')
+    );
+
+    $this->logActivity(
+        'Import ข้อมูลป่าไม้',
+        'นำเข้าข้อมูลทรัพยากรป่าไม้จากไฟล์ Excel'
+    );
+
+    if (
+        session()->has('import_errors') ||
+        session()->has('duplicate_forests')
+    ) {
+        return redirect()
+            ->route('forest.resources.manage');
+    }
+
+    return redirect()
+        ->route('forest.resources.manage')
+        ->with('success', 'นำเข้าข้อมูลสำเร็จ จำนวน ' . session('import_success_count', 0) . ' รายการ');
+}
     public function update(Request $request, $id)
     {
         if (!$this->canManageData()) {
@@ -248,10 +253,9 @@ class ForestResourceController extends Controller
     }
     public function export(Request $request)
 {
-  
-   return Excel::download(
-    new ForestResourceExport,
-    'รายงานข้อมูลทรัพยากรป่าไม้.xlsx'
-);
+    return Excel::download(
+        new ForestResourceExport,
+        'รายงานข้อมูลทรัพยากรป่าไม้.xlsx'
+    );
 }
 }
