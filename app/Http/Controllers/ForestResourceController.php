@@ -6,8 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\ForestResource;
 use App\Models\SystemLog;
 use App\Imports\ForestResourceImport;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ForestResourceExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ForestResourceController extends Controller
 {
@@ -118,38 +118,75 @@ class ForestResourceController extends Controller
             ->with('success', 'บันทึกข้อมูลป่าไม้สำเร็จ');
     }
 
-public function import(Request $request)
-{
-    if (!$this->canManageData()) {
-        return back()->with('error', 'คุณไม่มีสิทธิ์นำเข้าข้อมูล');
-    }
+    public function import(Request $request)
+    {
+        if (!$this->canManageData()) {
+            return back()->with('error', 'คุณไม่มีสิทธิ์นำเข้าข้อมูล');
+        }
 
-    $request->validate([
-        'excel_file' => 'required|file|mimes:xlsx,xls,csv',
-    ]);
+        $request->validate([
+            'excel_file' => 'required|file|mimes:xlsx,xls,csv',
+        ]);
 
-    Excel::import(
-        new ForestResourceImport,
-        $request->file('excel_file')
-    );
+        Excel::import(
+            new ForestResourceImport,
+            $request->file('excel_file')
+        );
 
-    $this->logActivity(
-        'Import ข้อมูลป่าไม้',
-        'นำเข้าข้อมูลทรัพยากรป่าไม้จากไฟล์ Excel'
-    );
+        $this->logActivity(
+            'Import ข้อมูลป่าไม้',
+            'นำเข้าข้อมูลทรัพยากรป่าไม้จากไฟล์ Excel'
+        );
 
-    if (
-        session()->has('import_errors') ||
-        session()->has('duplicate_forests')
-    ) {
+        if (
+            session()->has('import_errors') ||
+            session()->has('duplicate_forests')
+        ) {
+            return redirect()
+                ->route('forest.resources.manage');
+        }
+
         return redirect()
-            ->route('forest.resources.manage');
+            ->route('forest.resources.manage')
+            ->with(
+                'success',
+                'นำเข้าข้อมูลสำเร็จ จำนวน '
+                . session('import_success_count', 0)
+                . ' รายการ'
+            );
     }
 
-    return redirect()
-        ->route('forest.resources.manage')
-        ->with('success', 'นำเข้าข้อมูลสำเร็จ จำนวน ' . session('import_success_count', 0) . ' รายการ');
-}
+    /*
+    |--------------------------------------------------------------------------
+    | ดาวน์โหลดไฟล์ Template สำหรับ Import
+    |--------------------------------------------------------------------------
+    */
+    public function downloadTemplate()
+    {
+        if (!$this->canManageData()) {
+            return back()->with('error', 'คุณไม่มีสิทธิ์ดาวน์โหลด Template');
+        }
+
+        $filePath = public_path('templates/forest_resource_template.xlsx');
+
+        if (!file_exists($filePath)) {
+            return back()->with(
+                'error',
+                'ไม่พบไฟล์ Template กรุณาตรวจสอบไฟล์ forest_resource_template.xlsx'
+            );
+        }
+
+        $this->logActivity(
+            'ดาวน์โหลด Template ข้อมูลป่าไม้',
+            'ดาวน์โหลดไฟล์ forest_resource_template.xlsx'
+        );
+
+        return response()->download(
+            $filePath,
+            'แบบฟอร์มนำเข้าข้อมูลทรัพยากรป่าไม้.xlsx'
+        );
+    }
+
     public function update(Request $request, $id)
     {
         if (!$this->canManageData()) {
@@ -208,14 +245,21 @@ public function import(Request $request)
 
         $ids = collect(explode(',', $request->ids))
             ->filter()
-            ->map(fn($id) => (int) $id)
+            ->map(fn ($id) => (int) $id)
             ->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with(
+                'error',
+                'กรุณาเลือกรายการที่ต้องการลบ'
+            );
+        }
 
         ForestResource::whereIn('id', $ids)->delete();
 
         $this->logActivity(
             'ลบข้อมูลป่าไม้หลายรายการ',
-            'ลบข้อมูลจำนวน ' . count($ids) . ' รายการ'
+            'ลบข้อมูลจำนวน ' . $ids->count() . ' รายการ'
         );
 
         return redirect()
@@ -223,19 +267,42 @@ public function import(Request $request)
             ->with('success', 'ลบรายการที่เลือกสำเร็จ');
     }
 
+    public function export(Request $request)
+    {
+        if (!$this->canManageData()) {
+            return back()->with('error', 'คุณไม่มีสิทธิ์ส่งออกข้อมูล');
+        }
+
+        $this->logActivity(
+            'Export ข้อมูลป่าไม้',
+            'ส่งออกข้อมูลทรัพยากรป่าไม้เป็น Excel'
+        );
+
+        return Excel::download(
+            new ForestResourceExport,
+            'รายงานข้อมูลทรัพยากรป่าไม้.xlsx'
+        );
+    }
+
     private function canManageData()
     {
-        $agency = session('user_agency');
-        $role   = session('login_type') ?? session('user_role');
+        $loginType = strtolower(trim((string) session('login_type', '')));
+        $userRole  = strtolower(trim((string) session('user_role', '')));
+        $agency    = trim((string) session('user_agency', ''));
 
-        return $role === 'admin'
-            || in_array($agency, [
+        // ตัดช่องว่างทั้งหมด เพื่อรองรับทั้ง
+        // "หน่วยงานภาครัฐอื่น ๆ" และ "หน่วยงานภาครัฐอื่นๆ"
+        $agencyNormalized = preg_replace('/\s+/u', '', $agency);
+
+        return $loginType === 'admin'
+            || $userRole === 'admin'
+            || in_array($agencyNormalized, [
                 'องค์การบริหารส่วนจังหวัดพัทลุง',
                 'สำนักงานสาธารณสุขจังหวัดพัทลุง',
                 'มหาวิทยาลัยทักษิณ',
-                'หน่วยงานภาครัฐอื่น ๆ',
+                'หน่วยงานภาครัฐอื่นๆ',
                 'ดูแลระบบ',
-            ]);
+            ], true);
     }
 
     private function logActivity($action, $detail = null)
@@ -251,11 +318,4 @@ public function import(Request $request)
             'user_agent' => request()->userAgent(),
         ]);
     }
-    public function export(Request $request)
-{
-    return Excel::download(
-        new ForestResourceExport,
-        'รายงานข้อมูลทรัพยากรป่าไม้.xlsx'
-    );
-}
 }

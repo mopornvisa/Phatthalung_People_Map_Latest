@@ -821,7 +821,16 @@ body{
 @php
   $survey_year = $survey_year ?? request('survey_year','');
   $district_name_thai = $district_name_thai ?? request('district_name_thai','');
-  $yearList = $yearList ?? [2564,2565,2566,2567,2568];
+
+  // ปีที่สำรวจอัตโนมัติ
+ // แสดงปี 2564 - ปีปัจจุบัน แม้ปีนั้นยังไม่มีข้อมูล
+$startYear   = 2564;
+$currentYear = (int) date('Y') + 543;
+
+$yearList = collect(range($startYear, $currentYear))
+    ->map(fn($y) => (string) $y)
+    ->sortDesc()
+    ->values();
 
   $surveys = $surveys ?? collect();
   $totalRows = isset($totalRows)

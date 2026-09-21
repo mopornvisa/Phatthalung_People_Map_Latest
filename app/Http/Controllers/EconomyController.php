@@ -139,11 +139,13 @@ if (!empty($fisheryTypes)) {
             ->paginate(20)
             ->withQueryString();
 
-        $years = $conn->table('PPAOS93.dbo.survey_c')
-            ->whereNotNull('survey_year')
-            ->distinct()
-            ->orderByDesc('survey_year')
-            ->pluck('survey_year');
+        // แสดงปีตั้งแต่ 2564 ถึงปีปัจจุบัน แม้บางปียังไม่มีข้อมูล
+        $startYear   = 2564;
+        $currentYear = (int) date('Y') + 543;
+
+        $years = collect(range($startYear, $currentYear))
+            ->sortDesc()
+            ->values();
 
         $districts = $conn->table('PPAOS93.dbo.district')
             ->selectRaw("DISTINCT LTRIM(RTRIM(district_name_thai)) as district_name")

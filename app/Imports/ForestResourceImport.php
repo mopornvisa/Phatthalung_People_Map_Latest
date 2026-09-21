@@ -10,6 +10,15 @@ class ForestResourceImport implements ToCollection
 {
     public function collection(Collection $rows)
     {
+        // ตรวจสอบกรณีไฟล์ว่าง
+        if ($rows->isEmpty()) {
+            session()->flash('import_errors', [
+                'ไฟล์ไม่มีข้อมูล กรุณาตรวจสอบไฟล์ Excel'
+            ]);
+            session()->flash('import_success_count', 0);
+            return;
+        }
+
         $header = $rows->first();
 
         $expectedHeader = [
@@ -18,8 +27,9 @@ class ForestResourceImport implements ToCollection
             'พื้นที่ป่าไม้',
         ];
 
+        // ตรวจสอบหัวตาราง
         foreach ($expectedHeader as $index => $columnName) {
-            $actual = trim($header[$index] ?? '');
+            $actual = trim((string) ($header[$index] ?? ''));
 
             if ($actual !== $columnName) {
                 session()->flash('import_errors', [
@@ -32,6 +42,7 @@ class ForestResourceImport implements ToCollection
             }
         }
 
+        // ลบแถวหัวตารางออก
         $rows->shift();
 
         $duplicates = [];
@@ -39,12 +50,14 @@ class ForestResourceImport implements ToCollection
         $successCount = 0;
 
         foreach ($rows as $index => $row) {
-            $excelRow = $index + 1;
+            // แถวแรกหลังหัวตารางคือแถวที่ 2 ใน Excel
+            $excelRow = $index + 2;
 
-            $forestName  = trim($row[0] ?? '');
-            $forestCount = trim($row[1] ?? '');
-            $forestArea  = trim($row[2] ?? '');
+            $forestName  = trim((string) ($row[0] ?? ''));
+            $forestCount = trim((string) ($row[1] ?? ''));
+            $forestArea  = trim((string) ($row[2] ?? ''));
 
+            // ข้ามแถวว่าง
             if ($forestName === '' && $forestCount === '' && $forestArea === '') {
                 continue;
             }
@@ -72,6 +85,7 @@ class ForestResourceImport implements ToCollection
                 continue;
             }
 
+            // ตรวจสอบชื่อป่าซ้ำ
             if (ForestResource::where('forest_name', $forestName)->exists()) {
                 $duplicates[] = "แถวที่ {$excelRow}: {$forestName}";
                 continue;

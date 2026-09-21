@@ -370,10 +370,34 @@ canvas{
 <body>
 
 @php
-$year = $year ?? request('year', 'all');
-$YEAR_OPTIONS = $YEAR_OPTIONS ?? ['all','2564','2565','2566','2567','2568'];
-if (!in_array($year, $YEAR_OPTIONS, true)) $year = 'all';
-$yearLabel = ($year === 'all') ? '2564–2568' : $year;
+// =========================================================
+// ปีข้อมูลอัตโนมัติ
+// =========================================================
+
+// ปีเริ่มต้นของข้อมูลในระบบ
+$startYear = 2564;
+
+// ปีปัจจุบัน พ.ศ.
+$currentYear = (int) date('Y') + 543;
+
+// สร้างรายการปีอัตโนมัติ ตั้งแต่ปีเริ่มต้นถึงปีปัจจุบัน
+$YEAR_OPTIONS = array_merge(
+    ['all'],
+    array_map('strval', range($startYear, $currentYear))
+);
+
+// รับค่าปีจาก URL
+$year = (string) request('year', 'all');
+
+// ถ้าปีที่ส่งมาไม่อยู่ในรายการ ให้กลับเป็น "ทั้งหมด"
+if (!in_array($year, $YEAR_OPTIONS, true)) {
+    $year = 'all';
+}
+
+// ข้อความปีที่ใช้แสดงบน Dashboard
+$yearLabel = ($year === 'all')
+    ? $startYear . '–' . $currentYear
+    : $year;
 
 $view = $view ?? request('view', 'district');
 
@@ -496,9 +520,13 @@ $sexCountsSafe = $sexCounts;
                     </button>
                     <ul class="dropdown-menu w-100">
                         @foreach($YEAR_OPTIONS as $y)
-                            @php $yLabel = ($y==='all') ? '2564–2568' : $y; @endphp
+                            @php
+                                $yLabel = ($y === 'all')
+                                    ? $startYear . '–' . $currentYear
+                                    : $y;
+                            @endphp
                             <li>
-                                <a class="dropdown-item {{ $year===$y ? 'active' : '' }}"
+                                <a class="dropdown-item {{ $year === $y ? 'active' : '' }}"
                                    href="{{ route('dashboard', array_filter(array_merge($baseParams, ['year'=>$y,'subdistrict'=>'']))) }}">
                                     {{ $yLabel }}
                                 </a>

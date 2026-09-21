@@ -9,6 +9,22 @@ return [
 
     
 'connections' => [
+    'mysql_hdc' => [
+    'driver' => 'mysql',
+    'url' => env('DATABASE_URL'),
+    'host' => env('MYSQL_HDC_HOST', '127.0.0.1'),
+    'port' => env('MYSQL_HDC_PORT', '3306'),
+    'database' => env('MYSQL_HDC_DATABASE', 'hdc_43files'),
+    'username' => env('MYSQL_HDC_USERNAME', 'root'),
+    'password' => env('MYSQL_HDC_PASSWORD', ''),
+    'unix_socket' => env('DB_SOCKET', ''),
+    'charset' => 'utf8mb4',
+    'collation' => 'utf8mb4_unicode_ci',
+    'prefix' => '',
+    'prefix_indexes' => true,
+    'strict' => true,
+    'engine' => null,
+],
 
     'sqlite' => [
         'driver' => 'sqlite',

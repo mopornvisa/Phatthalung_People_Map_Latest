@@ -610,7 +610,21 @@
   $agey        = $agey ?? '';
   $sex         = $sex ?? '';
   $age_range   = $age_range ?? request('age_range','');
-  $yearList    = $yearList ?? collect([]);
+
+  // =========================================================
+  // ปีที่สำรวจอัตโนมัติ
+  // =========================================================
+  $startYear   = 2564;
+  $currentYear = (int) date('Y') + 543;
+
+  // สร้างปีตั้งแต่ปีปัจจุบันย้อนหลังถึงปีเริ่มต้น
+  // และรวมกับปีที่ Controller ส่งมา (ถ้ามี)
+  $yearList = collect($yearList ?? [])
+      ->merge(range($currentYear, $startYear))
+      ->map(fn($y) => (string) $y)
+      ->unique()
+      ->sortDesc()
+      ->values();
 
   $HEALTH_OPTIONS = $HEALTH_OPTIONS ?? [
     'ปกติ',
@@ -855,7 +869,7 @@
                   <div class="filter-cell">
                     <select class="form-select form-select-sm" name="survey_year">
                       <option value="">ปีที่สำรวจ (ทั้งหมด)</option>
-                      @foreach(($yearList ?? [2568,2567,2566,2565,2564]) as $y)
+                      @foreach($yearList as $y)
                         <option value="{{ $y }}" @selected((string)$survey_year === (string)$y)>{{ $y }}</option>
                       @endforeach
                     </select>

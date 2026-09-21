@@ -2100,7 +2100,14 @@ body{
   $district_name_thai = request('district_name_thai','');
   $province_name_thai = request('province_name_thai','');
 
-  $yearList = $yearList ?? [2564,2565,2566,2567,2568];
+$startYear   = 2564;
+$currentYear = (int) date('Y') + 543;
+
+$yearList = collect($yearList ?? range($startYear, $currentYear))
+    ->map(fn($y) => (string) $y)
+    ->unique()
+    ->sortDesc()
+    ->values();
 
   $surveys      = $surveys ?? collect();
   $totalRows    = method_exists($surveys, 'total') ? (int)$surveys->total() : (int)$surveys->count();

@@ -1417,13 +1417,20 @@ $totalRows = $counts['received'] + $counts['not_received'];
     <div class="filter-field">
       <label class="ga-filter-label">ปีที่สำรวจ</label>
       <select class="form-select ga-input" name="survey_year">
-        <option value="">ทั้งหมด</option>
-        @foreach([2564,2565,2566,2567,2568] as $y)
-          <option value="{{ $y }}" @selected((string)$survey_year === (string)$y)>
-            {{ $y }}
-          </option>
-        @endforeach
-      </select>
+  <option value="">ทั้งหมด</option>
+
+  @php
+      $startYear = 2564;
+      $currentYear = (int) date('Y') + 543;
+  @endphp
+
+  @foreach(range($startYear, $currentYear) as $y)
+    <option value="{{ $y }}"
+            @selected((string)$survey_year === (string)$y)>
+      {{ $y }}
+    </option>
+  @endforeach
+</select>
     </div>
 
     <div class="filter-field">

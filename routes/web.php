@@ -40,6 +40,32 @@ use App\Http\Controllers\SystemLogController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Health43Controller;
+use App\Http\Controllers\Hdc43ImportController;
+use App\Http\Controllers\ForgotPasswordController;
+
+
+Route::get(
+    '/hdc-43files/charat/{hospitalCode?}',
+    [Health43Controller::class, 'charat']
+)->name('hdc_43files.charat');
+
+
+Route::post(
+    '/hdc-43files/{hospitalCode}/import-all',
+    [Hdc43ImportController::class, 'importAll']
+)->name('hdc_43files.import.all');
+
+
+Route::delete(
+    '/hdc-43files/{hospitalCode}/delete-all',
+    [Hdc43ImportController::class, 'deleteAll']
+)->name('hdc_43files.delete.all');
+
+
+Route::post(
+    '/hdc-43files/{hospitalCode}/rollback/{batchId}',
+    [Hdc43ImportController::class, 'rollback']
+)->name('hdc_43files.rollback');
 
 /*
 |--------------------------------------------------------------------------
@@ -382,35 +408,38 @@ Route::prefix('economy')->group(function () {
 
 Route::prefix('forest-resources')->group(function () {
 
-    // ทุกคนที่ Login ดูข้อมูลได้
+    // ทุกคนที่ Login สามารถดู Dashboard ได้
     Route::get('/', [ForestResourceController::class, 'index'])
         ->name('forest.resources.index');
+
+    // สิทธิ์จัดการตรวจสอบใน ForestResourceController::canManageData()
+    // Admin / ดูแลระบบ / หน่วยงานภาครัฐอื่น ๆ เข้าได้
+    // บุคคลทั่วไปเข้าไม่ได้
+    Route::get('/manage', [ForestResourceController::class, 'manage'])
+        ->name('forest.resources.manage');
+
+    Route::post('/store', [ForestResourceController::class, 'store'])
+        ->name('forest.resources.store');
+
+    Route::post('/import', [ForestResourceController::class, 'import'])
+        ->name('forest.resources.import');
+
+    Route::post('/bulk-destroy', [ForestResourceController::class, 'bulkDestroy'])
+        ->name('forest.resources.bulk_destroy');
 
     Route::get('/export', [ForestResourceController::class, 'export'])
         ->name('forest.resources.export');
 
-    // Admin เท่านั้น
-    Route::middleware(['admin'])->group(function () {
+    Route::get('/template', [ForestResourceController::class, 'downloadTemplate'])
+        ->name('forest.resources.template');
 
-        Route::get('/manage', [ForestResourceController::class, 'manage'])
-            ->name('forest.resources.manage');
+    Route::put('/{id}', [ForestResourceController::class, 'update'])
+        ->name('forest.resources.update');
 
-        Route::post('/store', [ForestResourceController::class, 'store'])
-            ->name('forest.resources.store');
-
-        Route::post('/import', [ForestResourceController::class, 'import'])
-            ->name('forest.resources.import');
-
-        Route::put('/{id}', [ForestResourceController::class, 'update'])
-            ->name('forest.resources.update');
-
-        Route::delete('/{id}', [ForestResourceController::class, 'destroy'])
-            ->name('forest.resources.destroy');
-
-        Route::post('/bulk-destroy', [ForestResourceController::class, 'bulkDestroy'])
-            ->name('forest.resources.bulk_destroy');
-    });
+    Route::delete('/{id}', [ForestResourceController::class, 'destroy'])
+        ->name('forest.resources.destroy');
 });
+
 /*
 |--------------------------------------------------------------------------
 | Admin Users
@@ -453,17 +482,42 @@ Route::middleware(['admin'])->get('/admin/dashboard', [AdminDashboardController:
 
 Route::post('/profile/update', [ProfileController::class, 'update'])
     ->name('profile.update');
-Route::get('/forest-resources/export', [ForestResourceController::class, 'export'])
-    ->name('forest.resources.export');
 Route::get('/household-64/dashboard', [Household64Controller::class, 'dashboard'])
     ->name('household_64.dashboard');
 
 Route::get('/household-64', [Household64Controller::class, 'index'])
     ->name('household_64');
+/*
+|--------------------------------------------------------------------------
+| HDC 43 Files
+|--------------------------------------------------------------------------
+*/
 
-Route::get('/health43', [Health43Controller::class, 'index'])
-    ->name('health43.index');
-Route::get(
-    '/forest-resources/template',
-    [ForestResourceController::class, 'downloadTemplate']
-)->name('forest.resources.template');
+Route::prefix('hdc_43files')
+    ->name('hdc_43files.')
+    ->group(function () {
+
+        // หน้ารวม รพ.สต.
+        Route::get('/', [Health43Controller::class, 'index'])
+            ->name('index');
+
+        // หน้า 43 แฟ้มของ รพ.สต.บ้านชะรัด
+        Route::get('/charat', [Health43Controller::class, 'charat'])
+            ->name('charat');
+
+        // PERSON ของ รพ.สต.บ้านชะรัด
+        Route::get('/charat/person', [Health43Controller::class, 'person'])
+            ->name('charat.person');
+    });
+
+Route::get('/forgot-password', [ForgotPasswordController::class, 'showForgotForm'])
+    ->name('password.request');
+
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink'])
+    ->name('password.email');
+
+Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])
+    ->name('password.reset');
+
+Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])
+    ->name('password.update');

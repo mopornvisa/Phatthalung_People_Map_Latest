@@ -514,7 +514,15 @@ $yesNoMap = [
 
                     <option value="">ทั้งหมด</option>
 
-                    @foreach([2564,2565,2566,2567,2568,2569] as $y)
+                    @php
+                        $startYear   = 2564;
+                        $currentYear = (int) date('Y') + 543;
+                        $educationYears = collect(range($startYear, $currentYear))
+                            ->sortDesc()
+                            ->values();
+                    @endphp
+
+                    @foreach($educationYears as $y)
 
                         <option value="{{ $y }}"
                             @selected((string)request('survey_year') === (string)$y)>

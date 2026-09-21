@@ -278,10 +278,28 @@ class Household64Controller extends Controller
         }
 
         // ======================
+        // ปีที่สำรวจ: แสดงตั้งแต่ 2564 ถึงปีปัจจุบัน
+        // แม้บางปีจะยังไม่มีข้อมูล
+        // ======================
+        $startYear   = 2564;
+        $currentYear = (int) date('Y') + 543;
+
+        $yearList = collect(range($startYear, $currentYear))
+            ->sortDesc()
+            ->values();
+
+        // ======================
         // 9) APPLY FILTERS
         // ======================
-        if ($year !== '' && in_array($year, ['2564','2565','2566','2567','2568'], true) && in_array('SURVEY_YEAR', $colsS, true)) {
-            $q->whereRaw("CAST([s].[survey_year] as varchar(10)) = ?", [$year]);
+        if (
+            $year !== ''
+            && ctype_digit($year)
+            && in_array('SURVEY_YEAR', $colsS, true)
+        ) {
+            $q->whereRaw(
+                "CAST([s].[survey_year] as varchar(10)) = ?",
+                [$year]
+            );
         }
 
         if ($survey_no !== '' && in_array('SURVEY_NO', $colsS, true)) {
@@ -546,7 +564,7 @@ if ($hcList->count() > 0) {
             'hasPPP'      => $hasPPP,
             'q'           => $qText,
             'survey_year' => $year,
-            'yearList'    => [2564,2565,2566,2567,2568],
+            'yearList'    => $yearList,
 
             'tambon_name_thai'   => $tambon_name_thai,
             'district_name_thai' => $district_name_thai,
@@ -775,10 +793,28 @@ if ($hcList->count() > 0) {
         }
 
         // ======================
+        // ปีที่สำรวจ: แสดงตั้งแต่ 2564 ถึงปีปัจจุบัน
+        // แม้บางปีจะยังไม่มีข้อมูล
+        // ======================
+        $startYear   = 2564;
+        $currentYear = (int) date('Y') + 543;
+
+        $yearList = collect(range($startYear, $currentYear))
+            ->sortDesc()
+            ->values();
+
+        // ======================
         // 9) APPLY FILTERS
         // ======================
-        if ($year !== '' && in_array($year, ['2564','2565','2566','2567','2568'], true) && in_array('SURVEY_YEAR', $colsS, true)) {
-            $q->whereRaw("CAST([s].[survey_year] as varchar(10)) = ?", [$year]);
+        if (
+            $year !== ''
+            && ctype_digit($year)
+            && in_array('SURVEY_YEAR', $colsS, true)
+        ) {
+            $q->whereRaw(
+                "CAST([s].[survey_year] as varchar(10)) = ?",
+                [$year]
+            );
         }
 
         if ($survey_no !== '' && in_array('SURVEY_NO', $colsS, true)) {
@@ -1025,7 +1061,7 @@ if ($hcList->count() > 0) {
             'hasPPP'      => $hasPPP,
             'q'           => $qText,
             'survey_year' => $year,
-            'yearList'    => [2564,2565,2566,2567,2568],
+            'yearList'    => $yearList,
 
             'tambon_name_thai'   => $tambon_name_thai,
             'district_name_thai' => $district_name_thai,

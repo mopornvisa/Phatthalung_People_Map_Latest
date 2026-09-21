@@ -548,6 +548,19 @@ body{
         flex:1;
     }
 }
+/* ปุ่มดาวน์โหลด Template */
+.template-download-btn{
+    min-height:36px;
+    padding:6px 12px;
+    font-size:13px;
+    border-radius:8px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    width:auto;
+    font-weight:600;
+}
 </style>
 </head>
 <body>
@@ -641,46 +654,48 @@ body{
                             <i class="bi bi-search me-1"></i>
                             <span>ค้นหาข้อมูล</span>
                         </button>
+@php
+    $loginType  = strtolower(trim(session('login_type') ?? ''));
+    $userRole   = strtolower(trim(session('user_role') ?? ''));
+    $userAgency = trim(session('user_agency') ?? '');
 
-                       @php
-$canManageData =
-    (session('login_type') ?? session('user_role')) === 'admin'
-    || in_array(session('user_agency'), [
-        'องค์การบริหารส่วนจังหวัดพัทลุง',
-        'สำนักงานสาธารณสุขจังหวัดพัทลุง',
-        'มหาวิทยาลัยทักษิณ',
-        'หน่วยงานภาครัฐอื่น ๆ',
-        'ดูแลระบบ',
-    ]);
+    // ตัดช่องว่างออกทั้งหมด เพื่อรองรับทั้ง
+    // "หน่วยงานภาครัฐอื่น ๆ" และ "หน่วยงานภาครัฐอื่นๆ"
+    $agencyNormalized = preg_replace('/\s+/u', '', $userAgency);
+
+    // เห็นปุ่มเฉพาะ Admin / ดูแลระบบ / หน่วยงานภาครัฐอื่น ๆ
+    // บุคคลทั่วไปจะไม่เห็น Export / จัดการข้อมูล / Import
+    $canManageData =
+        $loginType === 'admin'
+        || $userRole === 'admin'
+        || in_array($agencyNormalized, [
+            'หน่วยงานภาครัฐอื่นๆ',
+            'ดูแลระบบ',
+        ], true);
 @endphp
 
 @if($canManageData)
 
+    <a href="{{ route('forest.resources.export', request()->query()) }}"
+       class="btn btn-soft export-btn">
+        <i class="bi bi-file-earmark-excel-fill me-1"></i>
+        <span>Export Excel</span>
+    </a>
 
+    <a href="{{ route('forest.resources.manage') }}"
+       class="btn btn-soft">
+        <i class="bi bi-pencil-square me-1"></i>
+        <span>จัดการข้อมูล</span>
+    </a>
 
-<a href="{{ route('forest.resources.export', request()->query()) }}"
-   class="btn btn-soft export-btn">
-    <i class="bi bi-file-earmark-excel-fill me-1"></i>
-    <span>Export Excel</span>
-</a>
+    <button type="button"
+            class="btn btn-soft"
+            data-bs-toggle="modal"
+            data-bs-target="#importExcelModal">
+        <i class="bi bi-cloud-arrow-up-fill"></i>
+        <span>Import Excel</span>
+    </button>
 
-@if(session('user_role') == 'admin')
-
-<a href="{{ route('forest.resources.manage') }}"
-   class="btn btn-soft">
-    <i class="bi bi-pencil-square me-1"></i>
-    <span>จัดการข้อมูล</span>
-</a>
-
-<button type="button"
-        class="btn btn-soft"
-        data-bs-toggle="modal"
-        data-bs-target="#importExcelModal">
-    <i class="bi bi-cloud-arrow-up-fill"></i>
-    <span>Import Excel</span>
-</button>
-
-@endif
 @endif
                         <a href="{{ route('forest.resources.index') }}" class="btn btn-soft">
                             <i class="bi bi-arrow-clockwise me-1"></i>
@@ -871,6 +886,11 @@ $canManageData =
                         <div class="mt-2" style="font-family:monospace;">
                             ชื่อป่า | จำนวนป่า | พื้นที่ป่าไม้
                         </div>
+                        <a href="{{ route('forest.resources.template') }}"
+   class="btn btn-success template-download-btn">
+    <i class="bi bi-file-earmark-excel-fill"></i>
+    ดาวน์โหลดไฟล์ตัวอย่าง Excel
+</a>
                     </div>
 
                     <div class="mb-3 p-3 rounded-4" style="background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;">

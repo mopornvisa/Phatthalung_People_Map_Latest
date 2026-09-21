@@ -144,6 +144,17 @@ $fisheryText = function ($row) use ($isChecked) {
 
     return '-';
 };
+
+// แสดงปีตั้งแต่ 2564 ถึงปีปัจจุบัน แม้บางปียังไม่มีข้อมูล
+$startYear   = 2564;
+$currentYear = (int) date('Y') + 543;
+
+$years = collect($years ?? [])
+    ->merge(range($startYear, $currentYear))
+    ->map(fn($y) => (string) $y)
+    ->unique()
+    ->sortDesc()
+    ->values();
 @endphp
 <style>
 body{

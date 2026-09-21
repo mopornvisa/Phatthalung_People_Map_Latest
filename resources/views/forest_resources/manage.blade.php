@@ -322,6 +322,19 @@ body{
     color:#fff !important;
     font-weight:700;
 }
+/* ปุ่มดาวน์โหลด Template */
+.template-download-btn{
+    min-height:36px;
+    padding:6px 12px;
+    font-size:13px;
+    border-radius:8px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    width:auto;
+    font-weight:600;
+}
 </style>
 </head>
 
@@ -460,11 +473,9 @@ style="width:40px;height:40px;background:#dcfce7;color:#15803d;">
 </div>
 
 <a href="{{ route('forest.resources.template') }}"
-   class="btn btn-success btn-sm">
-
-    <i class="bi bi-file-earmark-excel-fill me-1"></i>
+   class="btn btn-success template-download-btn">
+    <i class="bi bi-file-earmark-excel-fill"></i>
     ดาวน์โหลดไฟล์ตัวอย่าง Excel
-
 </a>
 </div>
 

@@ -370,7 +370,22 @@ $monthNames = [
     color:#fff;
     transform:translateY(-1px);
 }
-    </style>
+    
+/* ปุ่มดาวน์โหลด Template */
+.template-download-btn{
+    min-height:36px;
+    padding:6px 12px;
+    font-size:13px;
+    border-radius:8px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    width:auto;
+    font-weight:600;
+}
+
+</style>
 </head>
 
 <body>
@@ -547,10 +562,16 @@ $monthNames = [
                     <div class="import-example mb-3">
                         <strong>📋 หัวตารางที่ถูกต้อง</strong>
 
-                       <div class="code-line mt-2"
-     style="white-space:nowrap; font-size:11px; padding:8px;">
+                       <div class="code-line mt-2 mb-3"
+     style="white-space:nowrap; font-size:11px; padding:8px; overflow-x:auto;">
                             ปี | เดือน | ชื่อจังหวัด | ชื่ออำเภอ | ชื่อเพศ | กลุ่มอายุ | สาเหตุการตาย | จำนวนผู้ตาย
                         </div>
+
+                        <a href="{{ route('death_summary.template') }}"
+                           class="btn btn-success template-download-btn">
+                            <i class="bi bi-file-earmark-excel-fill"></i>
+                            ดาวน์โหลดไฟล์ตัวอย่าง Excel
+                        </a>
                     </div>
 
                     {{-- 📊 Example --}}
