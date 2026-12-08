@@ -2059,6 +2059,64 @@ body{
   color:#fff!important;
 }
 
+
+/* === PPM household detail modal: balanced compact layout === */
+#householdDetailModal .modal-dialog{max-width:1040px}
+#householdDetailModal .household-modal{border:0;border-radius:22px;overflow:hidden;box-shadow:0 24px 75px rgba(10,46,49,.23)}
+#householdDetailModal .household-modal-header{padding:19px 25px;background:linear-gradient(115deg,#084e56,#087e70);color:#fff;border:0;gap:16px}
+#householdDetailModal .household-modal-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.15);font-size:20px;flex:none}
+#householdDetailModal .modal-title{font-size:19px;font-weight:700;line-height:1.35}
+#householdDetailModal .household-modal-caption{font-size:12px;opacity:.88;margin-top:4px}
+#householdDetailModal .household-modal-body{background:#f5f9f8;padding:18px 22px 20px}
+#householdDetailModal .household-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:15px}
+#householdDetailModal .household-summary-card{background:#fff;border:1px solid #dcece8;border-radius:14px;padding:13px 16px;min-width:0;box-shadow:0 2px 8px rgba(15,65,60,.025)}
+#householdDetailModal .household-summary-label{color:#607b78;font-size:12px;font-weight:600;display:flex;gap:7px;align-items:center}
+#householdDetailModal .household-summary-label i{color:#0a8a79;font-size:14px}
+#householdDetailModal .household-summary-value{color:#087d70;font-size:23px;font-weight:700;line-height:1.25;margin-top:5px;overflow-wrap:anywhere}
+#householdDetailModal .household-info-section{background:#fff;border:1px solid #dcece8;border-radius:14px;overflow:hidden;margin-bottom:14px}
+#householdDetailModal .household-info-section:last-child{margin-bottom:0}
+#householdDetailModal .household-section-heading{display:flex;align-items:center;gap:10px;padding:11px 15px;background:#f0faf7;border-bottom:1px solid #e0efeb}
+#householdDetailModal .household-section-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#d8f2e9;color:#087d70;font-size:15px;flex:none}
+#householdDetailModal .household-section-heading h6{font-size:13px;font-weight:700;color:#0b635c;margin:0}
+#householdDetailModal .household-section-heading small{font-size:11px;color:#78908a}
+#householdDetailModal .household-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;padding:4px 15px}
+#householdDetailModal .household-info-item{display:grid;grid-template-columns:125px minmax(0,1fr);align-items:start;gap:8px;padding:10px 0;border-bottom:1px solid #edf2f0;font-size:12px;min-width:0}
+#householdDetailModal .household-info-item:nth-last-child(-n+2){border-bottom:0}
+#householdDetailModal .household-info-item span{color:#6b7f7d;font-weight:500}
+#householdDetailModal .household-info-item strong{color:#223b39;font-weight:600;overflow-wrap:anywhere}
+#householdDetailModal .household-member-scroll{max-height:270px;overflow:auto}
+#householdDetailModal .member-table{font-size:12px;min-width:620px}
+#householdDetailModal .member-table thead th{background:#087b70!important;color:#fff!important;border-color:#087b70!important;padding:10px 12px!important;font-weight:600;position:sticky;top:0;z-index:2}
+#householdDetailModal .member-table tbody td{padding:10px 12px!important;font-weight:500}
+#householdDetailModal .household-modal-footer{padding:12px 22px;border-top:1px solid #e5eeeb;background:#fff}
+#householdDetailModal .household-modal-close{background:#087f70;color:#fff;border:0;border-radius:10px;padding:8px 22px;font-size:13px;font-weight:600}
+#householdDetailModal .household-modal-close:hover{background:#06685e;color:#fff}
+@media(max-width:767px){
+ #householdDetailModal .household-modal-header{padding:15px}
+ #householdDetailModal .household-modal-body{padding:12px}
+ #householdDetailModal .household-summary-grid{gap:8px}
+ #householdDetailModal .household-summary-card{padding:10px}
+ #householdDetailModal .household-summary-value{font-size:17px}
+ #householdDetailModal .household-info-grid{grid-template-columns:1fr}
+ #householdDetailModal .household-info-item:nth-last-child(2){border-bottom:1px solid #edf2f0}
+ #householdDetailModal .household-info-item{grid-template-columns:110px minmax(0,1fr)}
+}
+
+
+/* Compact vertical spacing only — preserve all font sizes and modal width */
+#householdDetailModal .household-modal-header{padding-top:14px!important;padding-bottom:14px!important}
+#householdDetailModal .household-modal-body{padding-top:10px!important;padding-bottom:10px!important}
+#householdDetailModal .household-summary-grid{margin-bottom:8px!important;gap:10px!important}
+#householdDetailModal .household-summary-card{padding-top:8px!important;padding-bottom:8px!important}
+#householdDetailModal .household-summary-value{margin-top:2px!important}
+#householdDetailModal .household-info-section{margin-bottom:8px!important}
+#householdDetailModal .household-section-heading{padding-top:7px!important;padding-bottom:7px!important}
+#householdDetailModal .household-info-grid{padding-top:0!important;padding-bottom:0!important}
+#householdDetailModal .household-info-item{padding-top:5px!important;padding-bottom:5px!important}
+#householdDetailModal .member-table thead th{padding-top:7px!important;padding-bottom:7px!important}
+#householdDetailModal .member-table tbody td{padding-top:6px!important;padding-bottom:6px!important}
+#householdDetailModal .household-modal-footer{padding-top:7px!important;padding-bottom:7px!important}
+
 </style>
 </head>
 
@@ -2760,132 +2818,75 @@ $rowMembers = $membersByHc[$key] ?? collect();
 
   </div>
 </div>
-<div class="modal fade" id="householdDetailModal" tabindex="-1">
+<div class="modal fade" id="householdDetailModal" tabindex="-1" aria-labelledby="householdDetailTitle" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-    <div class="modal-content border-0 shadow-lg" style="border-radius:26px; overflow:hidden;">
-
-      <div class="modal-header text-white border-0 p-4"
-           style="background:linear-gradient(135deg,#073b4c,#0B7F6F);">
-        <div>
-          <h5 class="modal-title fw-bold mb-1">
-            <i class="bi bi-house-heart-fill me-2"></i>
-            รายละเอียดข้อมูลครัวเรือน
-          </h5>
-          <div style="font-size:13px; opacity:.9;">
-            เลขครัวเรือน <span id="d_hc_head">-</span> | ปีสำรวจ <span id="d_year_head">-</span>
+    <div class="modal-content household-modal">
+      <div class="modal-header household-modal-header">
+        <div class="d-flex align-items-center gap-3">
+          <span class="household-modal-symbol"><i class="bi bi-house-door-fill"></i></span>
+          <div>
+            <h5 class="modal-title" id="householdDetailTitle">รายละเอียดข้อมูลครัวเรือน</h5>
+            <div class="household-modal-caption">เลขครัวเรือน <strong id="d_hc_head">-</strong><span class="mx-2">•</span>ปีสำรวจ <strong id="d_year_head">-</strong></div>
           </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="ปิด"></button>
       </div>
-
-      <div class="modal-body" style="background:#f4f8fb; padding:22px;">
-
-        <div class="row g-3 mb-4">
-          <div class="col-md-4">
-            <div class="detail-kpi">
-              <div class="detail-kpi-label">เลขครัวเรือน</div>
-              <div class="detail-kpi-value" id="d_hc">-</div>
-            </div>
+      <div class="modal-body household-modal-body">
+        <div class="household-summary-grid">
+          <div class="household-summary-card">
+            <div class="household-summary-label"><i class="bi bi-upc-scan"></i> เลขครัวเรือน</div>
+            <div class="household-summary-value" id="d_hc">-</div>
           </div>
-          <div class="col-md-4">
-            <div class="detail-kpi">
-              <div class="detail-kpi-label">ปีที่สำรวจ</div>
-              <div class="detail-kpi-value" id="d_year">-</div>
-            </div>
+          <div class="household-summary-card">
+            <div class="household-summary-label"><i class="bi bi-calendar3"></i> ปีที่สำรวจ</div>
+            <div class="household-summary-value" id="d_year">-</div>
           </div>
-          <div class="col-md-4">
-            <div class="detail-kpi">
-              <div class="detail-kpi-label">สมุดเกษตร</div>
-              <div class="detail-kpi-value" id="d_agri">-</div>
-            </div>
+          <div class="household-summary-card">
+            <div class="household-summary-label"><i class="bi bi-journal-check"></i> สมุดเกษตร</div>
+            <div class="household-summary-value" id="d_agri">-</div>
           </div>
         </div>
 
-        <div class="detail-section">
-          <div class="detail-section-title">
-            <i class="bi bi-geo-alt-fill"></i> ที่อยู่ครัวเรือน
+        <section class="household-info-section">
+          <div class="household-section-heading"><span class="household-section-icon"><i class="bi bi-geo-alt-fill"></i></span><div><h6>ที่อยู่ครัวเรือน</h6><small>ข้อมูลที่ตั้งและการสำรวจ</small></div></div>
+          <div class="household-info-grid">
+            <div class="household-info-item"><span>บ้านเลขที่</span><strong id="d_mbno">-</strong></div>
+            <div class="household-info-item"><span>หมู่ที่</span><strong id="d_mb">-</strong></div>
+            <div class="household-info-item"><span>หมู่บ้าน</span><strong id="d_mm">-</strong></div>
+            <div class="household-info-item"><span>ตำบล</span><strong id="d_tambon">-</strong></div>
+            <div class="household-info-item"><span>อำเภอ</span><strong id="d_district">-</strong></div>
+            <div class="household-info-item"><span>จังหวัด</span><strong id="d_province">-</strong></div>
+            <div class="household-info-item"><span>รหัสไปรษณีย์</span><strong id="d_postcode">-</strong></div>
+            <div class="household-info-item"><span>ครั้งที่สำรวจ</span><strong id="d_surveyNo">-</strong></div>
           </div>
-          <table class="table detail-table">
-            <tbody>
-              <tr>
-                <th>บ้านเลขที่</th><td id="d_mbno">-</td>
-                <th>หมู่ที่</th><td id="d_mb">-</td>
-              </tr>
-              <tr>
-                <th>หมู่บ้าน</th><td id="d_mm">-</td>
-                <th>ตำบล</th><td id="d_tambon">-</td>
-              </tr>
-              <tr>
-                <th>อำเภอ</th><td id="d_district">-</td>
-                <th>จังหวัด</th><td id="d_province">-</td>
-              </tr>
-              <tr>
-                <th>รหัสไปรษณีย์</th><td id="d_postcode">-</td>
-                <th>ครั้งที่สำรวจ</th><td id="d_surveyNo">-</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        </section>
 
-        <div class="detail-section mt-3">
-          <div class="detail-section-title">
-            <i class="bi bi-person-vcard-fill"></i> ผู้ให้ข้อมูล / การติดต่อ
+        <section class="household-info-section">
+          <div class="household-section-heading"><span class="household-section-icon"><i class="bi bi-person-vcard-fill"></i></span><div><h6>ผู้ให้ข้อมูล / การติดต่อ</h6><small>ข้อมูลผู้ให้สัมภาษณ์และช่องทางติดต่อ</small></div></div>
+          <div class="household-info-grid">
+            <div class="household-info-item"><span>ชื่อผู้ให้ข้อมูล</span><strong id="d_person">-</strong></div>
+            <div class="household-info-item"><span>เลขเกษตร</span><strong id="d_agriNo">-</strong></div>
+            <div class="household-info-item"><span>เลขบัตรประชาชน</span><strong id="d_popid">-</strong></div>
+            <div class="household-info-item"><span>เบอร์โทรศัพท์</span><strong id="d_tel">-</strong></div>
           </div>
-          <table class="table detail-table">
-            <tbody>
-              <tr>
-                <th>ชื่อผู้ให้ข้อมูล</th><td id="d_person">-</td>
-                <th>เลขเกษตร</th><td id="d_agriNo">-</td>
-              </tr>
-              <tr>
-                <th>เลขบัตรประชาชน</th><td id="d_popid" class="font-monospace">-</td>
-                <th>เบอร์โทรศัพท์</th><td id="d_tel" class="font-monospace">-</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        </section>
 
-        <div class="detail-section mt-3">
-          <div class="detail-section-title">
-            <i class="bi bi-people-fill"></i> รายชื่อสมาชิกในครัวเรือน
-          </div>
-
-          <div class="table-responsive p-0">
-            <table class="table member-table align-middle">
-              <thead>
-                <tr>
-                  <th class="text-center">ลำดับ</th>
-                  <th>ชื่อ - สกุล</th>
-                  <th class="text-center">อายุ</th>
-                  <th class="text-center">เพศ</th>
-                  <th>เลขบัตรประชาชน</th>
-                </tr>
-              </thead>
-              <tbody id="householdMembers">
-                <tr>
-                  <td colspan="5" class="text-center text-muted py-3">ไม่มีข้อมูล</td>
-                </tr>
-              </tbody>
+        <section class="household-info-section household-members-section">
+          <div class="household-section-heading"><span class="household-section-icon"><i class="bi bi-people-fill"></i></span><div><h6>รายชื่อสมาชิกในครัวเรือน</h6><small>สมาชิกทั้งหมดที่เชื่อมโยงกับครัวเรือนนี้</small></div></div>
+          <div class="table-responsive household-member-scroll">
+            <table class="table member-table align-middle mb-0">
+              <thead><tr><th class="text-center">ลำดับ</th><th>ชื่อ - สกุล</th><th class="text-center">อายุ</th><th class="text-center">เพศ</th><th>เลขบัตรประชาชน</th></tr></thead>
+              <tbody id="householdMembers"><tr><td colspan="5" class="text-center text-muted py-3">ไม่มีข้อมูล</td></tr></tbody>
             </table>
           </div>
-        </div>
-
+        </section>
       </div>
-
-      <div class="modal-footer border-0 bg-white p-3">
-        <button class="btn rounded-pill px-4 text-white"
-                style="background:#0B7F6F;"
-                data-bs-dismiss="modal">
-          ปิด
-        </button>
-      </div>
-
+      <div class="modal-footer household-modal-footer"><button type="button" class="btn household-modal-close" data-bs-dismiss="modal">ปิดหน้าต่าง</button></div>
     </div>
   </div>
 </div>
 
-
- <div id="loadingOverlay" class="loading-overlay">
+<div id="loadingOverlay" class="loading-overlay">
   <div class="loading-modal">
     <div class="loading-ring">
       <div class="loading-needle"></div>

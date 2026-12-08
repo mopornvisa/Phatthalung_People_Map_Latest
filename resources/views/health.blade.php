@@ -586,7 +586,63 @@
         font-size: 14px;
       }
     }
-  </style>
+  
+    /* Refined original mint dashboard */
+    .page-wrap{max-width:1500px;margin:24px auto;}
+    .ga-page{padding:20px;}
+    .ga-topbar,.ga-filter-card{padding:14px 16px;margin-bottom:14px;}
+    .ga-kpi{padding:15px;border-top:3px solid var(--health-color,#0B7F6F);}
+    .ga-kpi-label{min-height:38px;font-size:13px;font-weight:600;color:#334155;}
+    .ga-kpi-label i{color:var(--health-color);font-size:18px;}
+    .ga-kpi-value{font-size:30px;font-variant-numeric:tabular-nums;}
+    .ga-kpi::after{width:70px;height:70px;opacity:.6;}
+    .ga-kpi-badge .badge{font-size:11px;font-weight:500;}
+    .ga-table{min-width:1120px;}
+    .ga-table tbody td{padding:9px 7px!important;font-size:13px;}
+    .ga-table thead th{padding:9px 5px!important;}
+    .ga-table thead .filter-row th{height:auto;padding:6px!important;}
+    .ga-table-head{padding:12px 16px;}
+    .ga-table .health-badge{font-size:12px;padding:5px 9px;}
+    .poverty-tag{display:inline-block;padding:5px 10px;border-radius:8px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:600;}
+    .poverty-tag[data-level="อยู่ลำบาก"]{background:#fee2e2;color:#b91c1c;}
+    .poverty-tag[data-level="อยู่ยาก"]{background:#ffedd5;color:#9a3412;}
+    .poverty-tag[data-level="อยู่พอได้"]{background:#dbeafe;color:#1d4ed8;}
+    .poverty-tag[data-level="อยู่ดี"]{background:#dcfce7;color:#166534;}
+    @media(min-width:1200px){.health-grid>.col-xl{flex:0 0 20%;max-width:20%;}}
+    @media(max-width:767px){.ga-page{padding:12px;}.ga-kpi-value{font-size:26px;}}
+
+  
+    #detailModal .modal-dialog{max-width:980px}
+    #detailModal .modal-content{border:0;border-radius:20px;overflow:hidden;background:#fff}
+    #detailModal .modal-header{padding:16px 24px;border-bottom:1px solid #e5eeeb;background:#fff;color:#164e46}
+    #detailModal .modal-body{padding:22px 24px;background:#fff}
+    #detailModal .profile-head{display:flex;align-items:center;gap:15px;padding-bottom:18px;border-bottom:1px solid #e5eeeb;margin-bottom:18px}
+    #detailModal .profile-avatar{flex:none;width:54px;height:54px;display:grid;place-items:center;background:#e5f5ef;color:#08765f;border-radius:16px;font-size:26px}
+    #detailModal .profile-name{font-size:20px;font-weight:600;color:#142d29;overflow-wrap:anywhere}
+    #detailModal .profile-meta{font-size:13px;color:#64748b;margin-top:5px}
+    #detailModal .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    #detailModal .detail-section{min-width:0}
+    #detailModal .section-title{font-size:14px;font-weight:600;color:#08765f;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+    #detailModal .detail-line{display:grid;grid-template-columns:116px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid #edf1ef;font-size:13px;align-items:start}
+    #detailModal .detail-label{color:#64748b;font-weight:400}
+    #detailModal .detail-value{color:#20352f;font-weight:500;overflow-wrap:anywhere;line-height:1.65}
+    #detailModal .status-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}
+    #detailModal .status-item{background:#f3f8f6;border-radius:12px;padding:11px 14px;min-width:0}
+    #detailModal .status-item .detail-label{font-size:12px;margin-bottom:4px}
+    #detailModal .status-value{font-size:14px;font-weight:600;color:#334155;overflow-wrap:anywhere}
+    #detailModal .status-value[data-tone="green"]{color:#08765f} #detailModal .status-value[data-tone="orange"]{color:#a15b10} #detailModal .status-value[data-tone="red"]{color:#b42335} #detailModal .status-value[data-tone="blue"]{color:#1769a5}
+    #detailModal .map-section{margin-top:22px}
+    #detailModal .map-frame{border:1px solid #e2eae6;border-radius:14px;overflow:hidden;background:#f6f9f7}
+    #detailModal iframe{display:block;width:100%;height:260px;border:0}
+    #detailModal .modal-footer{padding:12px 24px;border-top:1px solid #e5eeeb;background:#fff}
+    @media(max-width:767px){#detailModal .modal-body{padding:16px}#detailModal .modal-header,#detailModal .modal-footer{padding:12px 16px}#detailModal .detail-grid{grid-template-columns:1fr;gap:18px}#detailModal .profile-name{font-size:17px}#detailModal .detail-line{grid-template-columns:105px minmax(0,1fr)}#detailModal iframe{height:220px}}
+
+  
+.ppm-export-overlay{position:fixed;inset:0;z-index:100000;background:#0b261f88;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px)}
+.ppm-export-dialog{position:relative;width:min(450px,100%);background:#fff;border-radius:22px;padding:30px;text-align:center;color:#1c4538;box-shadow:0 28px 85px #0c302b45}
+.ppm-export-symbol{width:64px;height:64px;margin:0 auto 17px;display:grid;place-items:center;border-radius:20px;background:#e3f6ed;color:#138266;font-size:32px}
+.ppm-export-track{height:10px;background:#e8f1ec;border-radius:20px;overflow:hidden}.ppm-export-fill{height:100%;background:#16926e;transition:width .2s}.ppm-export-fill.indeterminate{width:35%;animation:exportMove 1.5s infinite ease-in-out}@keyframes exportMove{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+</style>
 </head>
 
 <body class="app-bg">
@@ -651,6 +707,8 @@
     'health'=>$health,
     'house_id'=>$house_id,
     'survey_year'=>$survey_year,
+    'prefix'=>request('prefix',''),
+    'poverty'=>request('poverty',''),
     'fname'=>$fname,
     'lname'=>$lname,
     'cid'=>$cid,
@@ -674,16 +732,79 @@
             <i class="bi bi-heart-pulse-fill"></i>
             <span>ข้อมูลสุขภาพ</span>
           </div>
-          <div class="ga-subtitle">
-            แสดงข้อมูลสุขภาพรายบุคคล พร้อมตัวกรองรายพื้นที่ รายคน และข้อมูลเชิงพื้นที่สำหรับดูรายละเอียดเพิ่มเติม
-          </div>
         </div>
 
         <span class="ga-chip">
-          ทั้งหมด <strong>{{ number_format($totalRows) }}</strong> รายการ
+          รายชื่อทั้งหมด <strong>{{ number_format($totalRows) }}</strong> รายการ
         </span>
       </div>
     </div>
+
+    
+
+    <div class="row g-3 mb-3 health-grid">
+      @foreach(array_merge($HEALTH_OPTIONS, [$HEALTH_NULL_TOKEN]) as $healthIndex => $opt)
+        @php
+          $isActive = ($health === $opt);
+          $apiItem = collect($apiSummary['items'] ?? [])->first(fn($item) => $opt === $HEALTH_NULL_TOKEN ? trim((string)($item['label'] ?? '')) === 'ไม่ระบุ' : (string)($item['field_value'] ?? '') === (string)($healthIndex + 1));
+          $count = $apiItem['total'] ?? null;
+          $b = $healthBadge($opt);
+        @endphp
+
+        <div class="col-md-6 col-xl">
+          <a class="text-decoration-none"
+             href="{{ $actionUrl }}?{{ http_build_query(array_filter([
+                'health'=>$opt,
+                'district'=>$district,
+                'subdistrict'=>$subdistrict,
+                'house_id'=>$house_id,
+                'survey_year'=>$survey_year,
+                'prefix'=>request('prefix',''),
+    'poverty'=>request('poverty',''),
+    'fname'=>$fname,
+                'lname'=>$lname,
+                'cid'=>$cid,
+                'age_range'=>$age_range,
+                'agey'=>$agey,
+                'sex'=>$sex,
+             ])) }}">
+            <div style="--health-color:{{ $b['bg'] }}" class="ga-kpi {{ $isActive ? 'active' : '' }}">
+              <div class="ga-kpi-label">
+                <i class="bi {{ $b['icon'] }}"></i>
+                {{ $opt === $HEALTH_NULL_TOKEN ? 'ไม่ระบุ' : $b['label'] }}
+              </div>
+              <h3 class="ga-kpi-value">{{ is_numeric($count) ? number_format($count) : '—' }}</h3>
+              <div class="ga-kpi-unit">รวม</div>
+              <div class="mt-3 pt-2 border-top" style="position:relative;z-index:1;font-size:12px">
+                @foreach(['very_hard'=>['อยู่ลำบาก','#dc3545'],'hard'=>['อยู่ยาก','#b66b16'],'good'=>['อยู่พอได้','#2563eb'],'fair'=>['อยู่ดี','#15803d']] as $key=>$level)
+                  <div class="d-flex justify-content-between py-1"><span style="color:{{ $level[1] }}">{{ $level[0] }}</span><strong>{{ is_numeric($apiItem[$key] ?? null) ? number_format($apiItem[$key]) : '—' }}</strong></div>
+                @endforeach
+                @if(is_numeric($apiItem['unspecified'] ?? null))
+                  <div class="d-flex justify-content-between py-1"><span style="color:#64748b">ยังไม่ยืนยันระดับ</span><strong>{{ number_format($apiItem['unspecified']) }}</strong></div>
+                @endif
+              </div>
+              <div class="ga-kpi-badge">
+                <span class="badge rounded-pill" style="background:{{ $b['bg'] }};color:{{ $b['text'] }};">
+                  {{ $isActive ? 'กำลังกรอง' : 'กดเพื่อกรอง' }}
+                </span>
+              </div>
+            </div>
+          </a>
+        </div>
+      @endforeach
+    </div>
+    
+    @if($subdistrict !== '' || $house_id !== '' || $fname !== '' || $lname !== '' || $cid !== '' || $age_range !== '' || $agey !== '' || $sex !== '' || request('prefix'))<div class="small text-secondary mb-2">ยอดสรุปตามปีและอำเภอ ตัวกรองเพิ่มเติมมีผลเฉพาะรายชื่อ</div>@endif
+    @if(!empty($apiSummary['items']) && collect($apiSummary['items'])->every(fn($i)=>is_numeric($i['total'] ?? null)))
+      <div class="small fw-bold mb-3">รวม {{ number_format(collect($apiSummary['items'])->sum('total')) }} รายการ</div>
+    @endif
+    @if(!empty($apiNotice))<div class="alert alert-warning">{{ $apiNotice }}</div>@endif
+    @if(!empty($apiSummary['error']))<div class="alert alert-warning">{{ $apiSummary['error'] }}</div>@endif
+
+    @if(empty($apiSummary['error']) && in_array(request('poverty'), ['ยังไม่ยืนยันระดับ','ยังตรวจสอบข้อมูลไม่สำเร็จ'], true))
+      <div class="alert alert-secondary py-2">{{ request('poverty') }}: {{ number_format($rows->total()) }} รายการที่พบตามตัวกรองปัจจุบัน</div>
+    @endif
+
 
     <div class="ga-filter-card">
       <div class="row g-3 align-items-end">
@@ -750,8 +871,8 @@
         <div class="col-md-3">
           <label class="ga-filter-label">ส่งออกรายงาน</label>
           <a class="ga-btn-export w-100 justify-content-center"
-   data-no-loading="1"
-   href="{{ route('health.export', request()->query()) }}">
+     id="healthExportBtn" data-no-loading="1"
+     href="{{ route('health.export', request()->query()) }}">
             <i class="bi bi-file-earmark-excel-fill"></i> Export Excel
           </a>
         </div>
@@ -763,73 +884,11 @@
           </a>
         </div>
       </div>
-
-      <div class="ga-filter-actions">
-        <div class="ga-filter-actions-text">
-          <i class="bi bi-funnel-fill"></i>
-          <div>
-            <div style="font-weight:700; color:#0f172a;">ค้นหาและกรองข้อมูลสุขภาพ</div>
-            <div style="font-size:12px; color:#64748b;">กด Enter หรือเปลี่ยนตัวเลือกเพื่อแสดงผลได้ทันที</div>
-          </div>
-        </div>
-
-        <div class="ga-chip">
-          พบข้อมูลตามเงื่อนไข <strong>{{ number_format($totalRows) }}</strong> รายการ
-        </div>
-      </div>
     </div>
-
-    <div class="row g-3 mb-3">
-      @foreach($HEALTH_OPTIONS as $opt)
-        @php
-          $isActive = ($health === $opt);
-          $count = $counts[$opt] ?? 0;
-          $b = $healthBadge($opt);
-        @endphp
-
-        <div class="col-md-6 col-xl-3">
-          <a class="text-decoration-none"
-             href="{{ $actionUrl }}?{{ http_build_query(array_filter([
-                'health'=>$opt,
-                'district'=>$district,
-                'subdistrict'=>$subdistrict,
-                'house_id'=>$house_id,
-                'survey_year'=>$survey_year,
-                'fname'=>$fname,
-                'lname'=>$lname,
-                'cid'=>$cid,
-                'age_range'=>$age_range,
-                'agey'=>$agey,
-                'sex'=>$sex,
-             ])) }}">
-            <div class="ga-kpi {{ $isActive ? 'active' : '' }}">
-              <div class="ga-kpi-label">
-                <i class="bi {{ $b['icon'] }}"></i>
-                {{ $opt }}
-              </div>
-              <h3 class="ga-kpi-value">{{ number_format($count) }}</h3>
-              <div class="ga-kpi-unit">(คน)</div>
-              <div class="ga-kpi-badge">
-                <span class="badge rounded-pill" style="background:{{ $b['bg'] }};color:{{ $b['text'] }};">
-                  {{ $isActive ? 'กำลังกรอง' : 'กดเพื่อกรอง' }}
-                </span>
-              </div>
-            </div>
-          </a>
-        </div>
-      @endforeach
-    </div>
-
-    <div class="ga-note">
-      <i class="bi bi-info-circle me-1"></i>
-      ตารางด้านล่างรองรับการกรองตามปี รหัสบ้าน ชื่อ สกุล ช่วงอายุ เพศ และสถานะสุขภาพ พร้อมดูรายละเอียดรายบุคคล ที่อยู่ เบอร์ติดต่อ และพิกัดแผนที่
-    </div>
-
     <div class="ga-table-panel">
       <div class="ga-table-head">
         <div>
           <div class="ga-table-head-title">ตารางรายชื่อบุคคล</div>
-          <div class="ga-table-head-sub">แสดงข้อมูลปีที่สำรวจ รหัสบ้าน อายุ เพศ สถานะสุขภาพ และปุ่มดูรายละเอียด</div>
         </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap text-muted" style="font-size:12px;">
@@ -840,9 +899,6 @@
           @else
             <span class="badge rounded-pill bg-light text-dark border">ทั้งหมด</span>
           @endif
-
-          @php $nullCount = $counts[$HEALTH_NULL_TOKEN] ?? 0; @endphp
-          <span class="badge rounded-pill bg-light text-dark border">ไม่ระบุ {{ number_format($nullCount) }} คน</span>
         </div>
       </div>
 
@@ -856,12 +912,13 @@
               <tr>
                 <th style="min-width:90px;">ปีที่สำรวจ</th>
                 <th style="min-width:140px;">รหัสบ้าน</th>
+                <th>คำนำหน้า</th>
                 <th style="min-width:140px;">ชื่อ</th>
                 <th style="min-width:140px;">สกุล</th>
                 <th style="min-width:120px;">อายุ</th>
                 <th style="min-width:120px;">เพศ</th>
                 <th style="min-width:280px;">สุขภาพ</th>
-                <th style="min-width:140px;">รายละเอียด</th>
+                <th>ระดับความเป็นอยู่</th><th style="min-width:140px;">รายละเอียด</th>
               </tr>
 
               <tr class="filter-row">
@@ -885,6 +942,12 @@
                   </div>
                 </th>
 
+                <th><div class="filter-cell"><select class="form-select form-select-sm" name="prefix">
+                    <option value="">ทั้งหมด</option>
+                    @foreach(['1'=>'นาย','2'=>'นาง','3'=>'นางสาว','4'=>'เด็กชาย','5'=>'เด็กหญิง'] as $code=>$label)
+                    <option value="{{ $code }}" @selected((string)request('prefix') === (string)$code)>{{ $label }}</option>
+                    @endforeach
+                  </select></div></th>
                 <th>
                   <div class="filter-cell">
                     <div class="input-icon-wrap" style="max-width:140px">
@@ -940,7 +1003,7 @@
                   </div>
                 </th>
 
-                <th><div class="filter-cell"></div></th>
+                <th><select class="form-select form-select-sm" name="poverty"><option value="">ทั้งหมด</option>@foreach(['อยู่ลำบาก','อยู่ยาก','อยู่พอได้','อยู่ดี'] as $level)<option value="{{ $level }}" @selected(request('poverty') === $level)>{{ $level }}</option>@endforeach</select></th><th></th>
               </tr>
             </thead>
 
@@ -954,7 +1017,9 @@
                   data-subdistrict="{{ e($r->survey_Subdistrict ?? '') }}"
                   data-year="{{ e($r->survey_Year ?? '') }}"
                   data-order="{{ e($r->human_Order ?? '') }}"
-                  data-title="{{ e($r->human_Member_title ?? '') }}"
+                  data-title="{{ $r->human_Member_title ?? '' }}"
+                  data-poverty="{{ $r->poverty_level_label ?? '' }}"
+                  data-api-address="{{ $r->api_address ?? '' }}"
                   data-sex="{{ e($r->human_Sex ?? '') }}"
                   data-agey="{{ e($r->human_Age_y ?? '') }}"
                   data-health="{{ e($r->human_Health ?? '') }}"
@@ -971,15 +1036,17 @@
                 >
                   <td class="ps-3 fw-semibold">{{ $r->survey_Year ?? '-' }}</td>
                   <td class="fw-semibold">{{ $r->house_Id ?? '-' }}</td>
+                  <td>{{ $r->human_Member_title ?: '-' }}</td>
                   <td>{{ $r->human_Member_fname ?? '-' }}</td>
                   <td>{{ $r->human_Member_lname ?? '-' }}</td>
-                  <td>{{ $r->human_Age_y ?? '-' }}</td>
-                  <td>{{ $r->human_Sex ?? '-' }}</td>
+                  <td>{{ ($r->human_Age_y ?? '') === '' ? '-' : $r->human_Age_y }}</td>
+                  <td>{{ $r->human_Sex ?: '-' }}</td>
                   <td>
                     <span class="health-badge" style="background:{{ $b['bg'] }};color:{{ $b['text'] }};">
                       {{ $b['label'] }}
                     </span>
                   </td>
+                  <td><span class="poverty-tag" data-level="{{ $r->poverty_level_label ?? '' }}">{{ trim((string)($r->poverty_level_label ?? '')) ?: 'ยังตรวจสอบข้อมูลไม่สำเร็จ' }}</span></td>
                   <td class="text-end pe-3" style="width:1%;white-space:nowrap;">
                     <button type="button"
                             class="btn btn-sm fw-semibold d-inline-flex align-items-center gap-1"
@@ -993,7 +1060,7 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="8" class="text-center ga-empty">ไม่พบข้อมูล</td>
+                  <td colspan="10" class="text-center ga-empty">ไม่พบข้อมูล</td>
                 </tr>
               @endforelse
             </tbody>
@@ -1016,204 +1083,46 @@
   </div>
 </div>
 
-<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-    <div class="modal-content rounded-4 shadow">
-
-      <div class="modal-header text-white" style="background:linear-gradient(135deg,#0B7F6F,#0B5B6B)">
-        <div class="d-flex align-items-center gap-2">
-          <i class="bi bi-person-vcard fs-5"></i>
-          <div>
-            <div class="fw-semibold small">ข้อมูลเพิ่มเติม</div>
-            <div class="opacity-75" style="font-size:12px;">
-              รายละเอียดบุคคล • ที่อยู่ • พิกัด
-            </div>
+<div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header">
+        <h2 class="modal-title fs-6 fw-semibold" id="detailModalTitle"><i class="bi bi-person-vcard me-2"></i>รายละเอียดบุคคล</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-head">
+          <div class="profile-avatar"><i class="bi bi-person"></i></div>
+          <div class="flex-grow-1" style="min-width:0">
+            <div class="profile-name"><span id="m_title"></span><span id="m_fname"></span> <span id="m_lname"></span></div>
+            <div class="profile-meta">อายุ <span id="m_agey"></span> ปี <span class="mx-2">·</span> เพศ <span id="m_sex"></span> <span class="mx-2">·</span> สมาชิกคนที่ <span id="m_order"></span></div>
           </div>
         </div>
-        <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-
-      <div class="modal-body bg-light">
-        <div class="row g-3">
-
-          <div class="col-lg-6">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
-              <div class="card-header bg-white border-0 pb-0">
-                <div class="fw-semibold text-success small">
-                  <i class="bi bi-geo-alt-fill"></i> ข้อมูลบ้าน/พื้นที่
-                </div>
-              </div>
-
-              <div class="card-body pt-2">
-                <div class="row g-2 small">
-                  <div class="col-6">
-                    <div class="border rounded-3 p-2 bg-white h-100">
-                      <div class="text-secondary small">รหัสบ้าน</div>
-                      <div class="fw-semibold" id="m_house"></div>
-                    </div>
-                  </div>
-
-                  <div class="col-6">
-                    <div class="border rounded-3 p-2 bg-white h-100">
-                      <div class="text-secondary small">ปีที่สำรวจ</div>
-                      <div class="fw-semibold" id="m_year"></div>
-                    </div>
-                  </div>
-
-                  <div class="col-12">
-                    <div class="border rounded-3 p-2 bg-white">
-                      <div class="text-secondary small">ที่อยู่</div>
-                      <div class="fw-semibold lh-base">
-                        บ้านเลขที่ <span id="m_house_number"></span>
-                        หมู่ที่ <span id="m_village_no"></span>
-                        บ้าน <span id="m_village_name"></span><br>
-                        ตำบล <span id="m_subdistrict"></span>
-                        อำเภอ <span id="m_district"></span>
-                        จังหวัดพัทลุง
-                        <span id="m_postcode"></span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-6">
-                    <div class="border rounded-3 p-2 bg-white h-100">
-                      <div class="text-secondary small">ละติจูด</div>
-                      <div class="fw-semibold font-monospace" id="m_lat"></div>
-                    </div>
-                  </div>
-
-                  <div class="col-6">
-                    <div class="border rounded-3 p-2 bg-white h-100">
-                      <div class="text-secondary small">ลองจิจูด</div>
-                      <div class="fw-semibold font-monospace" id="m_lng"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-lg-6">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
-              <div class="card-header bg-white border-0 pb-0">
-                <div class="fw-semibold text-success small">
-                  <i class="bi bi-person-fill"></i> ข้อมูลบุคคล
-                </div>
-              </div>
-
-              <div class="card-body pt-2">
-                <div class="row g-2 small">
-                  <div class="col-12">
-                    <div class="row g-2">
-                      <div class="col-4 col-md-3">
-                        <div class="border rounded-3 p-2 bg-white h-100">
-                          <div class="text-secondary small">ลำดับที่</div>
-                          <div class="fw-semibold" id="m_order"></div>
-                        </div>
-                      </div>
-
-                      <div class="col-8 col-md-9">
-                        <div class="border rounded-3 p-2 bg-white h-100">
-                          <div class="text-secondary small">ชื่อ - สกุล</div>
-                          <div class="fw-bold fs-6">
-                            <span id="m_fname"></span>
-                            <span id="m_lname_wrap" class="ms-1">
-                              <span id="m_lname"></span>
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-12">
-                    <div class="row g-2">
-                      <div class="col-6 col-md-4">
-                        <div class="border rounded-3 p-2 bg-white h-100">
-                          <div class="text-secondary small">อายุ</div>
-                          <div class="fw-semibold">
-                            <span id="m_agey"></span> <span id="m_age_suffix">ปี</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="col-6 col-md-4">
-                        <div class="border rounded-3 p-2 bg-white h-100">
-                          <div class="text-secondary small">เพศ</div>
-                          <div class="fw-semibold" id="m_sex"></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-12">
-                    <div class="border rounded-3 p-2 bg-white">
-                      <div class="text-secondary small">บัตรประชาชน</div>
-                      <div class="fw-semibold font-monospace" id="m_cid"></div>
-                    </div>
-                  </div>
-
-                  <div class="col-12">
-                    <div class="border rounded-3 p-2 bg-white d-flex align-items-center justify-content-between gap-2">
-                      <div>
-                        <div class="text-secondary small">เบอร์ติดต่อ</div>
-                        <div class="fw-semibold font-monospace" id="m_phone"></div>
-                      </div>
-
-                      <a id="m_call"
-                         class="btn btn-sm btn-success rounded-pill px-3 d-none"
-                         target="_self">
-                        <i class="bi bi-telephone-fill"></i> โทร
-                      </a>
-                    </div>
-                  </div>
-
-                  <div class="col-12">
-                    <div class="border rounded-3 p-2 bg-success-subtle">
-                      <div class="text-secondary small">สุขภาพ</div>
-                      <div class="fw-semibold text-success" id="m_health"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-12">
-            <div class="card border-0 shadow-sm rounded-4">
-              <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
-                <div class="fw-semibold text-success small">
-                  <i class="bi bi-map"></i> แผนที่
-                </div>
-                <a id="m_map_link"
-                   target="_blank"
-                   class="btn btn-sm btn-outline-success rounded-pill d-none">
-                  เปิด Google Maps
-                </a>
-              </div>
-
-              <div id="m_map_wrap" style="display:none;">
-                <iframe id="m_map_iframe"
-                        class="w-100"
-                        style="height:300px;border:0"
-                        loading="lazy"></iframe>
-              </div>
-
-              <div id="m_map_empty" class="text-center text-secondary small py-3">
-                ไม่มีพิกัดแผนที่
-              </div>
-            </div>
-          </div>
-
+        <div class="status-row">
+          <div class="status-item"><div class="detail-label"><i class="bi bi-heart-pulse me-1"></i>สุขภาพ</div><div class="status-value" id="m_health"></div></div>
+          <div class="status-item"><div class="detail-label"><i class="bi bi-bar-chart me-1"></i>ระดับความเป็นอยู่</div><div class="status-value" id="m_poverty"></div></div>
         </div>
+        <div class="detail-grid">
+          <section class="detail-section">
+            <h3 class="section-title"><i class="bi bi-house-door"></i> ข้อมูลครัวเรือน</h3>
+            <div class="detail-line"><span class="detail-label">รหัสบ้าน</span><span class="detail-value" id="m_house"></span></div>
+            <div class="detail-line"><span class="detail-label">ปีที่สำรวจ</span><span class="detail-value" id="m_year"></span></div>
+            <div class="detail-line"><span class="detail-label">ที่อยู่</span><div class="detail-value" id="m_address"></div></div>
+          </section>
+          <section class="detail-section">
+            <h3 class="section-title"><i class="bi bi-person-lines-fill"></i> ข้อมูลติดต่อและพิกัด</h3>
+            <div class="detail-line"><span class="detail-label">บัตรประชาชน</span><span class="detail-value" id="m_cid"></span></div>
+            <div class="detail-line"><span class="detail-label">เบอร์ติดต่อ</span><div class="detail-value d-flex flex-wrap align-items-center justify-content-between gap-2"><span id="m_phone"></span><a id="m_call" class="btn btn-sm btn-outline-success rounded-pill d-none" target="_self"><i class="bi bi-telephone me-1"></i>โทร</a></div></div>
+            <div class="detail-line"><span class="detail-label">ละติจูด</span><span class="detail-value" id="m_lat"></span></div>
+            <div class="detail-line"><span class="detail-label">ลองจิจูด</span><span class="detail-value" id="m_lng"></span></div>
+          </section>
+        </div>
+        <section class="map-section">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2"><h3 class="section-title mb-0"><i class="bi bi-geo-alt"></i> ตำแหน่งครัวเรือน</h3><a id="m_map_link" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success rounded-pill d-none">Google Maps <i class="bi bi-arrow-up-right"></i></a></div>
+          <div class="map-frame"><div id="m_map_wrap" style="display:none"><iframe id="m_map_iframe" title="แผนที่ตำแหน่งครัวเรือน" loading="lazy"></iframe></div><div id="m_map_empty" class="text-center text-secondary small py-4">ไม่มีพิกัดแผนที่</div></div>
+        </section>
       </div>
-
-      <div class="modal-footer bg-white border-0">
-        <button class="btn btn-secondary btn-sm rounded-pill px-4" data-bs-dismiss="modal">
-          ปิด
-        </button>
-      </div>
-
+      <div class="modal-footer"><button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">ปิดรายละเอียด</button></div>
     </div>
   </div>
 </div>
@@ -1238,7 +1147,7 @@
     if (overlay) overlay.style.display = 'none';
   }
 
-  function submitWithLoading(form, delay = 500) {
+  function submitWithLoading(form, delay = 0) {
     if (!form) return;
     showLoading();
     setTimeout(() => form.submit(), delay);
@@ -1255,12 +1164,28 @@
     };
 
     set('m_house', d.house);
-    set('m_house_number', d.houseNumber, '-');
-    set('m_village_no', d.villageNo, '-');
-    set('m_village_name', d.villageName, '-');
-    set('m_postcode', d.postcode, '');
-    set('m_district', d.district);
-    set('m_subdistrict', d.subdistrict);
+    const cleanAddress = value => {
+      const v = String(value ?? '').trim();
+      return /^(?:-|—|null|undefined|ไม่ระบุ)$/i.test(v) ? '' : v;
+    };
+    const house = cleanAddress(d.houseNumber);
+    const moo = cleanAddress(d.villageNo);
+    const village = cleanAddress(d.villageName);
+    const tambon = cleanAddress(d.subdistrict);
+    const amphoe = cleanAddress(d.district);
+    const postcode = cleanAddress(d.postcode);
+    const apiAddress = cleanAddress(d.apiAddress);
+    const sqlAddress = [
+      house && 'บ้านเลขที่ ' + house,
+      moo && 'หมู่ที่ ' + moo,
+      village && (/^บ้าน/.test(village) ? village : 'บ้าน ' + village),
+      tambon && 'ต. ' + tambon,
+      amphoe && 'อ. ' + amphoe,
+      (house || moo || village || tambon || amphoe) && 'จ.พัทลุง',
+      postcode
+    ].filter(Boolean).join(' ');
+    const completeAddress = house && tambon && amphoe;
+    set('m_address', completeAddress ? sqlAddress : (apiAddress || sqlAddress));
     set('m_year', d.year);
 
     const latv = (d.lat ?? '').toString().trim();
@@ -1271,6 +1196,8 @@
     set('m_order', d.order);
     set('m_sex', d.sex);
     set('m_agey', d.agey);
+    set('m_title', d.title, '');
+    set('m_poverty', d.poverty, 'ยังตรวจสอบข้อมูลไม่สำเร็จ');
     set('m_fname', d.fname);
     set('m_lname', d.lname);
     set('m_cid', d.cid);
@@ -1278,7 +1205,12 @@
 
     const hv = (d.health ?? '').toString().trim();
     const healthEl = document.getElementById('m_health');
-    if (healthEl) healthEl.textContent = hv !== '' ? hv : 'ไม่ระบุ';
+    if (healthEl) {
+      healthEl.textContent = hv || 'ไม่ระบุ';
+      healthEl.dataset.tone = hv === 'ปกติ' ? 'green' : hv.includes('ไม่ติดเตียง') ? 'orange' : hv.includes('ติดเตียง') ? 'red' : hv.includes('พิการ') ? 'blue' : '';
+    }
+    const povertyEl = document.getElementById('m_poverty');
+    if (povertyEl) povertyEl.dataset.tone = ({'อยู่ลำบาก':'red','อยู่ยาก':'orange','อยู่พอได้':'blue','อยู่ดี':'green'})[d.poverty] || '';
 
     const phone = (d.phone ?? '').toString().trim();
     const callBtn = document.getElementById('m_call');
@@ -1300,7 +1232,10 @@
 
     const latNum = Number(latv);
     const lngNum = Number(lngv);
-    const hasLatLng = Number.isFinite(latNum) && Number.isFinite(lngNum);
+    const hasLatLng = String(latv ?? '').trim() !== '' && String(lngv ?? '').trim() !== ''
+      && Number.isFinite(latNum) && Number.isFinite(lngNum)
+      && latNum >= -90 && latNum <= 90 && lngNum >= -180 && lngNum <= 180
+      && !(latNum === 0 && lngNum === 0);
 
     if (wrap && empty && iframe && link) {
       if (hasLatLng) {
@@ -1331,14 +1266,14 @@
     }
 
     document.querySelectorAll('#filterForm thead select').forEach(el => {
-      el.addEventListener('change', () => submitWithLoading(filterForm, 500));
+      el.addEventListener('change', () => submitWithLoading(filterForm, 0));
     });
 
     document.querySelectorAll('#filterForm thead input').forEach(el => {
       el.addEventListener('keydown', function(e){
         if (e.key === 'Enter') {
           e.preventDefault();
-          submitWithLoading(filterForm, 500);
+          submitWithLoading(filterForm, 0);
         }
       });
     });
@@ -1364,5 +1299,59 @@
   });
 </script>
 
+
+<script>
+document.getElementById('healthExportBtn')?.addEventListener('click', async function(e){
+ e.preventDefault(); const btn=this; if(btn.dataset.busy)return; btn.dataset.busy='1';
+ const overlay=document.createElement('div'); overlay.className='ppm-export-overlay';
+ overlay.innerHTML=`<div class="ppm-export-dialog" role="dialog" aria-modal="true"><div class="ppm-export-symbol"><i class="bi bi-file-earmark-excel"></i></div><h5 class="fw-bold">กำลังเตรียมไฟล์ Excel</h5><p class="small text-secondary" id="exportMessage" aria-live="polite">กำลังส่งงาน...</p><div class="ppm-export-track"><div class="ppm-export-fill indeterminate"></div></div><div class="small mt-2" id="exportStatus"></div><button type="button" class="btn btn-outline-success mt-4" id="exportClose">ซ่อนหน้าต่าง</button></div>`;
+ document.body.appendChild(overlay);
+ const msg=overlay.querySelector('#exportMessage'), status=overlay.querySelector('#exportStatus'), fill=overlay.querySelector('.ppm-export-fill');
+ overlay.querySelector('#exportClose').onclick=()=>{overlay.style.display='none';};
+ const base=new URL(btn.href); const storageKey='ppm-health-export-job:'+base.search;
+ try {
+  let id=sessionStorage.getItem(storageKey);
+  if(!id){
+   const res=await fetch(@json(route('health.export.start')),{method:'POST',credentials:'same-origin',headers:{'X-CSRF-TOKEN':@json(csrf_token()),'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(base.searchParams))});
+   if(!res.ok)throw new Error('HTTP '+res.status); id=(await res.json()).id; sessionStorage.setItem(storageKey,id);
+  }
+  const poll=new URL(base);poll.search='';poll.searchParams.set('job',id);
+  while(true){
+   const res=await fetch(poll,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+   if(!res.ok){if(res.status===404)sessionStorage.removeItem(storageKey);throw new Error('HTTP '+res.status);}
+   const d=await res.json();
+   if(d.status==='failed'){sessionStorage.removeItem(storageKey);throw new Error('งานส่งออกไม่สำเร็จ กรุณาตรวจสอบ Worker และ Log');}
+   if(d.status==='done'){
+    fill.classList.remove('indeterminate');fill.style.width='100%';msg.textContent='ไฟล์พร้อมดาวน์โหลด';status.textContent='100% • '+Number(d.written).toLocaleString()+' รายการ';
+    poll.searchParams.set('download','1');
+    const a=document.createElement('a');
+    a.href=poll.href;
+    a.setAttribute('download','');
+    a.setAttribute('data-no-loading','1');
+    a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    sessionStorage.removeItem(storageKey);
+    overlay.querySelector('h5').textContent='เตรียมไฟล์ Excel สำเร็จ';
+    msg.textContent='ส่งคำขอดาวน์โหลดแล้ว';
+    setTimeout(()=>overlay.remove(),1200);
+    break;
+   }
+   msg.textContent = ({
+    queued: 'กำลังเตรียมข้อมูล',
+    summary: 'กำลังตรวจสอบข้อมูล',
+    api: 'กำลังรวบรวมข้อมูล',
+    sql: 'กำลังประมวลผลข้อมูล',
+    write: 'กำลังสร้างไฟล์ Excel'
+})[d.stage] || 'กำลังประมวลผล';
+   if(d.total>0){const n=Math.min(99,Math.floor(d.processed/d.total*100));fill.classList.remove('indeterminate');fill.style.width=n+'%';status.textContent=n+'% • ตรวจสอบ '+Number(d.processed).toLocaleString()+' / '+Number(d.total).toLocaleString()+' • ส่งออกแล้ว '+Number(d.written).toLocaleString();}
+   if(Date.now()/1000-d.updated>300)msg.textContent+=' (ยังไม่ได้รับสถานะใหม่เกิน 5 นาที)';
+   await new Promise(r=>setTimeout(r,2000));
+  }
+ }catch(err){overlay.style.display='';msg.textContent=err.message;fill.classList.remove('indeterminate');status.textContent='กด Export อีกครั้งเพื่อตรวจสอบงาน';}
+ finally{delete btn.dataset.busy;overlay.querySelector('#exportClose').textContent='ปิด';overlay.querySelector('#exportClose').onclick=()=>overlay.remove();}
+});
+</script>
 </body>
 </html>

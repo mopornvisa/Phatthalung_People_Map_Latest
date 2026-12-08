@@ -106,11 +106,9 @@ body.welfare-dd-open .ga-table-panel,body.welfare-dd-open .table-responsive,body
 .table-responsive::-webkit-scrollbar{height:10px;width:10px;}.table-responsive::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px;}.table-responsive::-webkit-scrollbar-thumb:hover{background:#94a3b8;}
 @media(max-width:768px){.page-wrap{margin:16px auto;padding:0 12px 24px;}.ga-page{padding:14px;border-radius:24px;}.hero-title{font-size:19px;}.hero{padding:18px;}.chart-box{height:240px;}}
 
-  
 /* compact combined table */
 .ga-table .filter-cell.gap-2{gap:8px!important;}
 .ga-table td .badge{margin-bottom:2px;}
-
 
 /* ===== Premium top filters redesign ===== */
 .welfare-filter-premium{
@@ -278,7 +276,6 @@ body.welfare-dd-open .ga-table-panel,body.welfare-dd-open .table-responsive,body
   }
 }
 
-
 /* ===== FIX welfare type dropdown clickable ===== */
 .welfare-filter-premium,
 .filter-grid,
@@ -309,7 +306,6 @@ body.welfare-dd-open .ga-table-panel,body.welfare-dd-open .table-responsive,body
   cursor:pointer!important;
   pointer-events:auto!important;
 }
-
 
 /* ===== Clean top filter layout ===== */
 .filter-card-clean{
@@ -439,7 +435,6 @@ body.welfare-dd-open .ga-table-panel,body.welfare-dd-open .table-responsive,body
   }
 }
 
-
 /* ===== Clean table body: separated lines/cards ===== */
 .ga-table{
   min-width:1080px!important;
@@ -550,7 +545,6 @@ body.welfare-dd-open .ga-table-panel,body.welfare-dd-open .table-responsive,body
   min-width:118px;
 }
 
-
 /* ===== Fix top filter submit/search ===== */
 .search-main-btn{
   min-height:42px;
@@ -567,7 +561,6 @@ body.welfare-dd-open .ga-table-panel,body.welfare-dd-open .table-responsive,body
   color:#fff;
   transform:translateY(-1px);
 }
-
 
 /* ===== Put search button on the right like household_64 ===== */
 .filter-action-right{
@@ -590,7 +583,6 @@ body.welfare-dd-open .ga-table-panel,body.welfare-dd-open .table-responsive,body
   }
 }
 
-
 /* ===== Final filter action alignment / remove duplicate split look ===== */
 .filter-action-right{
   margin-left:auto;
@@ -609,7 +601,6 @@ body.welfare-dd-open .ga-table-panel,body.welfare-dd-open .table-responsive,body
     justify-content:flex-start;
   }
 }
-
 
 /* ===== FINAL: Welfare page styled like Household page ===== */
 body{
@@ -1302,7 +1293,7 @@ $types = [
   ]);
 
 $totalRows = $counts['received'] + $counts['not_received'];
-  
+
 @endphp
 
 <div class="page-wrap">
@@ -1326,7 +1317,7 @@ $totalRows = $counts['received'] + $counts['not_received'];
             </div>
         </div>
     </div>
-    
+
     <div class="row g-3 mb-3">
       <div class="col-md-6">
         <div class="ga-kpi">
@@ -1392,7 +1383,6 @@ $totalRows = $counts['received'] + $counts['not_received'];
       ตารางด้านล่างรองรับการกรองตามปี รหัสบ้าน ชื่อ นามสกุล อายุ เพศ และประเภทสวัสดิการ พร้อมดูรายละเอียดพิกัดและข้อมูลบ้านของแต่ละรายการ
     </div>
 
-
 <div class="ga-filter-card filter-card-clean">
 <form method="GET" action="{{ $actionUrl }}" id="filterForm">
 
@@ -1424,7 +1414,7 @@ $totalRows = $counts['received'] + $counts['not_received'];
       $currentYear = (int) date('Y') + 543;
   @endphp
 
-  @foreach(range($startYear, $currentYear) as $y)
+  @foreach(range($currentYear, $startYear) as $y)
     <option value="{{ $y }}"
             @selected((string)$survey_year === (string)$y)>
       {{ $y }}
@@ -1759,7 +1749,6 @@ $totalRows = $counts['received'] + $counts['not_received'];
   </div>
 </div>
 
-
 </form>
 </div>
 {{-- ================= ACTIVE FILTER DETAIL ================= --}}
@@ -1934,8 +1923,6 @@ $totalRows = $counts['received'] + $counts['not_received'];
         @if(!empty($district)) <input type="hidden" name="district" value="{{ $district }}"> @endif
         @if(!empty($subdistrict)) <input type="hidden" name="subdistrict" value="{{ $subdistrict }}"> @endif
 
-        
-
         <div class="table-responsive">
           <table class="table ga-table align-middle mb-0">
             <thead>
@@ -1947,7 +1934,6 @@ $totalRows = $counts['received'] + $counts['not_received'];
                 <th style="min-width:150px;">รายละเอียด</th>
               </tr>
 
-              
             </thead>
 @php
 $welfareChartLabels = $welfareChartLabels ?? [];
@@ -2100,7 +2086,7 @@ $typeChartNotReceivedData = $typeChartNotReceivedData ?? [];
             </tbody>
           </table>
         </div>
-      
+
       @if($rows instanceof \Illuminate\Pagination\LengthAwarePaginator)
         <div class="py-3">
           <div class="text-center text-muted small mb-2">
@@ -2131,7 +2117,11 @@ $typeChartNotReceivedData = $typeChartNotReceivedData ?? [];
             </div>
           </div>
         </div>
-        <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <button type="button"
+        class="btn-close btn-close-white"
+        data-bs-dismiss="modal"
+        aria-label="Close">
+</button>
       </div>
 
       <div class="modal-body bg-light">
@@ -2304,9 +2294,11 @@ $typeChartNotReceivedData = $typeChartNotReceivedData ?? [];
       </div>
 
       <div class="modal-footer bg-white border-0">
-        <button class="btn btn-secondary btn-sm rounded-pill px-4" data-bs-dismiss="modal">
-          ปิด
-        </button>
+        <button type="button"
+        class="btn btn-secondary"
+        data-bs-dismiss="modal">
+    ปิด
+</button>
       </div>
 
     </div>
@@ -2324,9 +2316,9 @@ $typeChartNotReceivedData = $typeChartNotReceivedData ?? [];
 
 <script>
   function initWelfareDropdown() {
-  
+
   document.querySelectorAll('.welfare-filter-dropdown > [data-bs-toggle="dropdown"]').forEach((el) => {
-  
+
     if (el.dataset.ddInit === '1') return;
     el.dataset.ddInit = '1';
 
@@ -2451,7 +2443,6 @@ $typeChartNotReceivedData = $typeChartNotReceivedData ?? [];
     document.querySelectorAll('input[name="welfare_type[]"]').forEach(cb => cb.checked = false);
   }
 
-
   function syncWelfareStatusSelect(){
     const hidden = document.getElementById('welfareHidden');
     const select = document.querySelector('.welfare-status-select');
@@ -2484,7 +2475,6 @@ $typeChartNotReceivedData = $typeChartNotReceivedData ?? [];
       });
     });
   }
-
 
   function openDetail(tr){
     if(!tr) return;
@@ -2535,25 +2525,42 @@ $typeChartNotReceivedData = $typeChartNotReceivedData ?? [];
       }
     }
 
-    const lat = get('lat'), lng = get('lng');
+    // ใช้เฉพาะ latx/lngy ที่ Controller ส่งมา (ผ่าน data-lat / data-lng)
+    const lat = Number(get('lat'));
+    const lng = Number(get('lng'));
     const mapWrap = document.getElementById('m_map_wrap');
     const mapEmpty = document.getElementById('m_map_empty');
     const mapIframe = document.getElementById('m_map_iframe');
     const mapLink = document.getElementById('m_map_link');
 
-    if(lat && lng){
+    // แสดงแผนที่สำหรับพิกัดที่ถูกต้องตามช่วงละติจูด/ลองจิจูดทั่วโลก
+    // ไม่จำกัดเฉพาะจังหวัดพัทลุง เพื่อเปิดตรวจสอบพิกัดต้นทางได้
+    const isValidCoordinate = Number.isFinite(lat) && Number.isFinite(lng)
+      && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
+      && lat !== 0 && lng !== 0;
+
+    if (isValidCoordinate) {
       const q = `${lat},${lng}`;
-      if(mapIframe) mapIframe.src = `https://www.google.com/maps?q=${encodeURIComponent(q)}&z=16&output=embed`;
-      if(mapWrap) mapWrap.style.display = '';
-      if(mapEmpty) mapEmpty.style.display = 'none';
-      if(mapLink){
+      if (mapIframe) mapIframe.src = `https://www.google.com/maps?q=${encodeURIComponent(q)}&z=16&output=embed`;
+      if (mapWrap) mapWrap.style.display = '';
+      if (mapEmpty) mapEmpty.style.display = 'none';
+      if (mapLink) {
         mapLink.href = `https://www.google.com/maps?q=${encodeURIComponent(q)}&z=16`;
         mapLink.classList.remove('d-none');
       }
-    }else{
-      if(mapWrap) mapWrap.style.display = 'none';
-      if(mapEmpty) mapEmpty.style.display = '';
-      if(mapLink) mapLink.classList.add('d-none');
+    } else {
+      if (mapIframe) mapIframe.removeAttribute('src');
+      if (mapWrap) mapWrap.style.display = 'none';
+      if (mapEmpty) {
+        mapEmpty.style.display = '';
+        mapEmpty.textContent = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0
+          ? 'พิกัดไม่ถูกต้อง กรุณาตรวจสอบ latx / lngy ใน survey_profile64'
+          : 'ไม่มีพิกัดแผนที่';
+      }
+      if (mapLink) {
+        mapLink.removeAttribute('href');
+        mapLink.classList.add('d-none');
+      }
     }
   }
 
@@ -2597,8 +2604,6 @@ if (filterForm) {
   });
 }
 
-    
-
     document.querySelectorAll('#filterForm input[type="text"]').forEach(el => {
       el.addEventListener('keydown', function(e){
         if (e.key === 'Enter') {
@@ -2611,7 +2616,7 @@ if (filterForm) {
 document.querySelectorAll('a[href]').forEach(link => {
 
   if (
-   
+
     link.closest('.top-header') ||
     link.href.includes('/export') ||
     link.hasAttribute('target') ||
@@ -2768,6 +2773,42 @@ if(maxVal < minVal){
 
   updateAgeSlider();
 }
+</script>
+
+<!-- Keep the Welfare table at the same row after closing the detail modal. -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('detailModal');
+    const table = document.querySelector('.ga-table-panel .table-responsive');
+    if (!modal || !table) return;
+
+    let tableTop = 0;
+    let tableLeft = 0;
+    let pageX = 0;
+    let pageY = 0;
+    let openingButton = null;
+
+    modal.addEventListener('show.bs.modal', function (event) {
+        tableTop = table.scrollTop;
+        tableLeft = table.scrollLeft;
+        pageX = window.scrollX;
+        pageY = window.scrollY;
+        openingButton = event.relatedTarget || document.activeElement;
+    });
+
+    modal.addEventListener('hidden.bs.modal', function () {
+        // Bootstrap restores focus to the opener, which can scroll the table.
+        // Prevent that automatic scroll, then restore both scroll containers.
+        if (openingButton && typeof openingButton.focus === 'function') {
+            openingButton.focus({ preventScroll: true });
+        }
+        requestAnimationFrame(function () {
+            table.scrollTop = tableTop;
+            table.scrollLeft = tableLeft;
+            window.scrollTo(pageX, pageY);
+        });
+    });
+});
 </script>
 
 </body>

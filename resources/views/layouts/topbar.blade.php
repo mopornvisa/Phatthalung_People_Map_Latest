@@ -125,10 +125,35 @@ body{
 .dropdown-menu{
     z-index:2000;
 }
+/* Responsive topbar: readable typography and automatic collapse */
+.top-header .container-fluid { width:100%; max-width:100%; gap:12px; }
+.top-header .navbar-brand { flex-shrink:0; margin-right:12px; }
+.top-header .navbar-collapse { min-width:0; }
+.top-header .navbar-nav { align-items:center; gap:4px; }
+.top-header .nav-link { font-size:15px !important; font-weight:600; padding:12px 10px !important; white-space:nowrap; }
+.top-header .brand-title { font-size:16px !important; }
+.top-header .brand-sub { font-size:11px !important; }
+.top-header .logo { width:42px; height:42px; }
+@media(min-width:1600px) {
+    .top-header .nav-link { font-size:16px !important; padding:13px 14px !important; }
+}
+@media(min-width:1400px) and (max-width:1599.98px) {
+    .top-header .nav-link { font-size:14px !important; padding:11px 8px !important; }
+    .top-header .navbar-brand { margin-right:5px; }
+    .top-header .navbar-nav { gap:2px; }
+}
+@media(max-width:1399.98px) {
+    .top-header .navbar-collapse { width:100%; }
+    .top-header .navbar-nav { align-items:stretch; gap:5px; }
+    .top-header .nav-link { font-size:15px !important; padding:12px 16px !important; white-space:normal; }
+    .top-header .dropdown-menu { position:static; box-shadow:none; border:1px solid #e2e8f0; }
+    .top-header .dropdown-submenu .submenu { position:static; margin-left:12px; }
+}
+
 </style>
 
 {{-- HEADER --}}
-<nav class="navbar navbar-expand-lg sticky-top top-header" style="z-index:1030;">
+<nav class="navbar navbar-expand-xxl sticky-top top-header" style="z-index:1030;">
 <div class="container-fluid px-3 px-lg-4">
 
 <a class="navbar-brand d-flex align-items-center" href="{{ $homeUrl }}">
@@ -293,6 +318,47 @@ data-bs-toggle="dropdown">
 <i class="bi bi-bar-chart-fill me-1"></i>
 ภาพรวมครัวเรือนยากจน
 </a>
+</li>
+
+{{-- เมนู PPPConnext --}}
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle {{ request()->is('ppm/poverty/family', 'ppm/poverty/person', 'ppm/poverty/five-dimensions', 'ppm/poverty/family-compare', 'ppm/poverty/person-compare', 'ppm/poverty/poverty-by-age-group') ? 'active' : '' }}"
+       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-database-fill me-1"></i>
+        ข้อมูล PPPConnext
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+            <a class="dropdown-item" href="{{ url('/ppm/poverty/family') }}">
+                <i class="bi bi-houses-fill me-2 text-success"></i> รายงานครัวเรือน
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="{{ url('/ppm/poverty/person') }}">
+                <i class="bi bi-people-fill me-2 text-success"></i> รายงานสมาชิก
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item {{ request()->is('ppm/poverty/family-compare') ? 'active' : '' }}" href="{{ url('/ppm/poverty/family-compare') }}">
+                <i class="bi bi-arrow-left-right me-2 text-success"></i> เปรียบเทียบครัวเรือนแต่ละปี
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item {{ request()->is('ppm/poverty/person-compare') ? 'active' : '' }}" href="{{ url('/ppm/poverty/person-compare') }}">
+                <i class="bi bi-arrow-left-right me-2 text-success"></i> เปรียบเทียบสมาชิกแต่ละปี
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item {{ request()->is('ppm/poverty/poverty-by-age-group') ? 'active' : '' }}" href="{{ url('/ppm/poverty/poverty-by-age-group') }}">
+                <i class="bi bi-person-standing me-2 text-success"></i> ความยากจนจำแนกตามช่วงอายุ
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="{{ url('/ppm/poverty/five-dimensions') }}">
+                <i class="bi bi-pie-chart-fill me-2 text-success"></i> ลักษณะครัวเรือนยากจนตามทุนดำรงชีพ 5 มิติ
+            </a>
+        </li>
+    </ul>
 </li>
 
 <li class="nav-item">
@@ -476,7 +542,13 @@ document.addEventListener('DOMContentLoaded', function(){
     '{{ route("household_64") }}',
     '{{ route("economy.index") }}',
     '{{ route("education.dashboard") }}',
-    '{{ route("forest.resources.index") }}'
+    '{{ route("forest.resources.index") }}',
+    '{{ url("/ppm/poverty/family") }}',
+    '{{ url("/ppm/poverty/person") }}',
+     '{{ url("/ppm/poverty/family-compare") }}',
+     '{{ url("/ppm/poverty/person-compare") }}',
+     '{{ url("/ppm/poverty/poverty-by-age-group") }}',
+     '{{ url("/ppm/poverty/five-dimensions") }}'
 ];
 
     document.querySelectorAll('a').forEach(link => {

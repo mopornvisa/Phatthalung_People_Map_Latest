@@ -26,31 +26,31 @@
 
         :root{
 
-            \--gov-primary:#0B4F6C;
+            --gov-primary:#0B4F6C;
 
-            \--gov-primary-dark:#083B50;
+            --gov-primary-dark:#083B50;
 
-            \--gov-accent:#0F766E;
+            --gov-accent:#0F766E;
 
-            \--gov-bg:#F4F6F8;
+            --gov-bg:#F4F6F8;
 
-            \--gov-border:#D8DEE6;
+            --gov-border:#D8DEE6;
 
-            \--gov-text:#1F2937;
+            --gov-text:#1F2937;
 
-            \--gov-muted:#6B7280;
+            --gov-muted:#6B7280;
 
-            \--green-bg:#ECFDF5;
+            --green-bg:#ECFDF5;
 
-            \--green-text:#166534;
+            --green-text:#166534;
 
-            \--blue-bg:#EFF6FF;
+            --blue-bg:#EFF6FF;
 
-            \--blue-text:#1D4ED8;
+            --blue-text:#1D4ED8;
 
-            \--yellow-bg:#FFFBEB;
+            --yellow-bg:#FFFBEB;
 
-            \--yellow-text:#92400E;
+            --yellow-text:#92400E;
 
         }
 
@@ -76,7 +76,7 @@
 
            ส่วนหัว
 
-        \=============================== */
+        \\=============================== */
 
         .gov-header{
 
@@ -202,7 +202,7 @@
 
            KPI
 
-        \=============================== */
+        \\=============================== */
 
         .kpi-grid{
 
@@ -258,7 +258,7 @@
 
            MAIN
 
-        \=============================== */
+        \\=============================== */
 
         .main-grid{
 
@@ -314,7 +314,7 @@
 
            หมวดแฟ้ม
 
-        \=============================== */
+        \\=============================== */
 
         .category-row{
 
@@ -402,7 +402,7 @@
 
            รายการแฟ้ม
 
-        \=============================== */
+        \\=============================== */
 
         .data-head{
 
@@ -450,7 +450,7 @@
 
            Search
 
-        \=============================== */
+        \\=============================== */
 
         .search-area{
 
@@ -496,7 +496,7 @@
 
            TABLE
 
-        \=============================== */
+        \\=============================== */
 
         .table-responsive{
 
@@ -630,7 +630,7 @@
 
            Badge
 
-        \=============================== */
+        \\=============================== */
 
         .type-badge{
 
@@ -686,7 +686,7 @@
 
            ปุ่ม
 
-        \=============================== */
+        \\=============================== */
 
         .btn-detail{
 
@@ -1060,7 +1060,7 @@
 
          MESSAGE
 
-    \========================== --}}
+    \\========================== --}}
 
     @if(session('success'))
 
@@ -1110,13 +1110,11 @@
 
     @endif
 
-
-
     {{-- =========================
 
          HEADER
 
-    \========================== --}}
+    \\========================== --}}
 
     <div class="gov-header">
 
@@ -1133,8 +1131,6 @@
             </a>
 
         </div>
-
-
 
         <div class="gov-header-content">
 
@@ -1173,8 +1169,6 @@
                 </div>
 
             </div>
-
-
 
            @php
 
@@ -1246,13 +1240,11 @@
 
     </div>
 
-
-
     {{-- =========================
 
          KPI
 
-    \========================== --}}
+    \\========================== --}}
 
     <div class="kpi-grid">
 
@@ -1274,8 +1266,6 @@
 
         </div>
 
-
-
         <div class="kpi-card">
 
             <div class="label">
@@ -1294,8 +1284,6 @@
 
         </div>
 
-
-
         <div class="kpi-card">
 
             <div class="label">
@@ -1313,8 +1301,6 @@
             </div>
 
         </div>
-
-
 
         <div class="kpi-card">
 
@@ -1336,13 +1322,11 @@
 
     </div>
 
-
-
     {{-- =========================
 
          MAIN
 
-    \========================== --}}
+    \\========================== --}}
 
     <div class="main-grid">
 
@@ -1359,8 +1343,6 @@
                 </h5>
 
             </div>
-
-
 
             <div class="panel-body">
 
@@ -1390,8 +1372,6 @@
 
                 </div>
 
-
-
                 <div class="category-row">
 
                     <div class="category-title">
@@ -1417,8 +1397,6 @@
                     </small>
 
                 </div>
-
-
 
                 <div class="category-row">
 
@@ -1450,8 +1428,6 @@
 
         </div>
 
-
-
         <div class="panel">
 
             <div class="panel-header">
@@ -1478,8 +1454,6 @@
 
                     </div>
 
-
-
                     <div class="file-count">
 
                         จำนวน
@@ -1493,8 +1467,6 @@
                 </div>
 
             </div>
-
-
 
             {{-- SEARCH --}}
 
@@ -1519,8 +1491,6 @@
                 </div>
 
             </div>
-
-
 
             {{-- TABLE --}}
 
@@ -1580,8 +1550,6 @@
 
                     </thead>
 
-
-
                     <tbody id="fileTableBody">
 
                     @forelse($files as $index => $file)
@@ -1597,8 +1565,6 @@
                                 </span>
 
                             </td>
-
-
 
                             <td>
 
@@ -1630,8 +1596,6 @@
 
                             </td>
 
-
-
                             <td>
 
                                 <div class="description">
@@ -1641,8 +1605,6 @@
                                 </div>
 
                             </td>
-
-
 
                             <td>
 
@@ -1680,15 +1642,11 @@
 
                             </td>
 
-
-
-                            <td class="text-center">
-
-    @if($file->file_code === 'PERSON')
+<td class="text-center">
 
     @php
 
-        $canViewPerson =
+        $canViewPersonalData =
 
             (session('login_type') ?? session('user_role')) === 'admin'
 
@@ -1702,14 +1660,138 @@
 
     @endphp
 
-    @if($canViewPerson)
+    {{-- แฟ้ม PERSON --}}
 
-        <a href="{{ route('hdc_43files.charat.person') }}"
+    @if($file->file_code === 'PERSON')
 
+        @if($canViewPersonalData)
+
+            <a href="{{ route('hdc_43files.charat.person') }}"
+
+               class="btn-detail">
+
+                <i class="bi bi-eye"></i>
+
+                ดูข้อมูล
+
+            </a>
+
+        @else
+
+            <button type="button"
+
+                    class="btn-detail"
+
+                    data-bs-toggle="modal"
+
+                    data-bs-target="#noPermissionPersonModal">
+
+                <i class="bi bi-eye"></i>
+
+                ดูข้อมูล
+
+            </button>
+
+        @endif
+
+    {{-- แฟ้ม ADDRESS --}}
+
+    @elseif($file->file_code === 'ADDRESS')
+
+        @if($canViewPersonalData)
+
+            <a href="{{ route('hdc_43files.charat.address', [
+
+                'hospital_code' => $hospitalCode
+
+            ]) }}"
+
+               class="btn-detail">
+
+                <i class="bi bi-eye"></i>
+
+                ดูข้อมูล
+
+            </a>
+
+        @else
+
+            <button type="button"
+
+                    class="btn-detail"
+
+                    data-bs-toggle="modal"
+
+                    data-bs-target="#noPermissionPersonModal">
+
+                <i class="bi bi-eye"></i>
+
+                ดูข้อมูล
+
+            </button>
+
+        @endif
+{{-- แฟ้ม DEATH --}}
+@elseif($file->file_code === 'DEATH')
+
+    @if($canViewPersonalData)
+
+        <a href="{{ route('hdc_43files.charat.death', [
+            'hospital_code' => $hospitalCode
+        ]) }}"
+           class="btn-detail">
+            <i class="bi bi-eye"></i>
+            ดูข้อมูล
+        </a>
+
+    @else
+
+        <button type="button"
+                class="btn-detail"
+                data-bs-toggle="modal"
+                data-bs-target="#noPermissionPersonModal">
+            <i class="bi bi-eye"></i>
+            ดูข้อมูล
+        </button>
+
+    @endif
+    {{-- แฟ้ม CHRONIC --}}
+@elseif($file->file_code === 'CHRONIC')
+
+    @if($canViewPersonalData)
+
+        <a href="{{ route('hdc_43files.charat.chronic', [
+            'hospital_code' => $hospitalCode
+        ]) }}"
            class="btn-detail">
 
             <i class="bi bi-eye"></i>
+            ดูข้อมูล
+        </a>
 
+    @else
+
+        <button type="button"
+                class="btn-detail"
+                data-bs-toggle="modal"
+                data-bs-target="#noPermissionPersonModal">
+
+            <i class="bi bi-eye"></i>
+            ดูข้อมูล
+        </button>
+
+    @endif
+    {{-- แฟ้ม CARD --}}
+@elseif($file->file_code === 'CARD')
+
+    @if($canViewPersonalData)
+
+        <a href="{{ route('hdc_43files.charat.card', [
+            'hospital_code' => $hospitalCode
+        ]) }}"
+           class="btn-detail">
+
+            <i class="bi bi-eye"></i>
             ดูข้อมูล
 
         </a>
@@ -1717,29 +1799,23 @@
     @else
 
         <button type="button"
-
                 class="btn-detail"
-
                 data-bs-toggle="modal"
-
                 data-bs-target="#noPermissionPersonModal">
 
             <i class="bi bi-eye"></i>
-
             ดูข้อมูล
 
         </button>
 
     @endif
 
+{{-- แฟ้มอื่น ๆ --}}
 @else
 
     <span class="status-disabled">
-
         <i class="bi bi-clock"></i>
-
         ยังไม่เปิดใช้งาน
-
     </span>
 
 @endif
@@ -1770,8 +1846,6 @@
 
             </div>
 
-
-
             {{-- PAGINATION --}}
 
             <div class="file-pagination">
@@ -1783,8 +1857,6 @@
                      aria-live="polite">
 
                 </div>
-
-
 
                 <div class="pagination-actions">
 
@@ -1818,8 +1890,6 @@
 
                     </select>
 
-
-
                     <button type="button"
 
                             id="filePrev"
@@ -1830,15 +1900,11 @@
 
                     </button>
 
-
-
                     <span id="filePageNumber"
 
                           class="page-number">
 
                     </span>
-
-
 
                     <button type="button"
 
@@ -1853,8 +1919,6 @@
                 </div>
 
             </div>
-
-
 
             <div id="noSearchResult"
 
@@ -1872,13 +1936,11 @@
 
 </div>
 
-
-
 {{-- =========================================================
 
      MODAL IMPORT
 
-\========================================================= --}}
+\\========================================================= --}}
 
 <div class="modal fade"
 
@@ -1914,8 +1976,6 @@
 
                 </div>
 
-
-
                 <button type="button"
 
                         class="btn-close"
@@ -1925,8 +1985,6 @@
                 </button>
 
             </div>
-
-
 
             <div class="modal-body">
 
@@ -1941,8 +1999,6 @@
                     แล้วเลือก ZIP เพียงไฟล์เดียว
 
                 </div>
-
-
 
                 <form id="importAllFilesForm"
 
@@ -1960,8 +2016,6 @@
 
                     @csrf
 
-
-
                     <div class="import-dropzone">
 
                         <label for="allFilesZip"
@@ -1971,8 +2025,6 @@
                             เลือกไฟล์ข้อมูล
 
                         </label>
-
-
 
                         <input type="file"
 
@@ -1985,8 +2037,6 @@
                                accept=".zip,.csv,.txt,.xlsx"
 
                                required>
-
-
 
                         <div class="import-hint mt-2">
 
@@ -2014,8 +2064,6 @@
 
                     </div>
 
-
-
                     <div class="import-hint mt-3">
 
                         TXT รองรับตัวคั่น
@@ -2026,8 +2074,6 @@
 
                     </div>
 
-
-
                     <div class="mt-4">
 
                         <label class="form-label fw-semibold">
@@ -2035,8 +2081,6 @@
                             วิธีนำเข้า
 
                         </label>
-
-
 
                         <div class="form-check">
 
@@ -2061,8 +2105,6 @@
                             </label>
 
                         </div>
-
-
 
                         <div class="form-check mt-2">
 
@@ -2092,8 +2134,6 @@
 
             </div>
 
-
-
             <div class="modal-footer">
 
                 <button type="button"
@@ -2105,8 +2145,6 @@
                     ยกเลิก
 
                 </button>
-
-
 
                 <button type="submit"
 
@@ -2132,13 +2170,11 @@
 
 </div>
 
-
-
 {{-- =========================================================
 
      MODAL HISTORY / ROLLBACK
 
-\========================================================= --}}
+\\========================================================= --}}
 
 <div class="modal fade"
 
@@ -2162,8 +2198,6 @@
 
                 </h5>
 
-
-
                 <button type="button"
 
                         class="btn-close"
@@ -2173,8 +2207,6 @@
                 </button>
 
             </div>
-
-
 
             <div class="modal-body">
 
@@ -2189,8 +2221,6 @@
                     เท่านั้น
 
                 </div>
-
-
 
                 @forelse(($importBatches ?? collect()) as $batch)
 
@@ -2207,8 +2237,6 @@
                                     {{ $batch->batch_code }}
 
                                 </div>
-
-
 
                                 <div class="small text-muted mt-1">
 
@@ -2236,8 +2264,6 @@
 
                                 </div>
 
-
-
                                 <div class="small mt-2">
 
                                     ประเภท:
@@ -2253,8 +2279,6 @@
                                     </strong>
 
                                 </div>
-
-
 
                                 <div class="small mt-1">
 
@@ -2302,8 +2326,6 @@
 
                                 </div>
 
-
-
                                 @if(!empty($batch->message))
 
                                     <div class="small text-muted mt-2">
@@ -2315,8 +2337,6 @@
                                 @endif
 
                             </div>
-
-
 
                             @if(
 
@@ -2345,8 +2365,6 @@
                                       ) }}">
 
                                     @csrf
-
-
 
                                     <button type="submit"
 
@@ -2386,8 +2404,6 @@
 
             </div>
 
-
-
             <div class="modal-footer">
 
                 <button type="button"
@@ -2408,13 +2424,11 @@
 
 </div>
 
-
-
 {{-- =========================================================
 
      MODAL DELETE
 
-\========================================================= --}}
+\\========================================================= --}}
 
 <div class="modal fade"
 
@@ -2438,8 +2452,6 @@
 
                 </h5>
 
-
-
                 <button type="button"
 
                         class="btn-close"
@@ -2449,8 +2461,6 @@
                 </button>
 
             </div>
-
-
 
             <div class="modal-body">
 
@@ -2474,8 +2484,6 @@
 
                 </div>
 
-
-
                 <form id="deleteAllFilesForm"
 
                       method="POST"
@@ -2491,8 +2499,6 @@
                     @csrf
 
                     @method('DELETE')
-
-
 
                     <label for="deleteConfirm"
 
@@ -2510,8 +2516,6 @@
 
                     </label>
 
-
-
                     <input type="text"
 
                            class="form-control rounded-0"
@@ -2528,8 +2532,6 @@
 
             </div>
 
-
-
             <div class="modal-footer">
 
                 <button type="button"
@@ -2541,8 +2543,6 @@
                     ยกเลิก
 
                 </button>
-
-
 
                 <button type="submit"
 
@@ -2568,84 +2568,139 @@
 
 </div>
 
-
-
 {{-- =========================================================
+
      MODAL : ไม่มีสิทธิ์เข้าถึงข้อมูลส่วนบุคคล
-========================================================= --}}
+
+\========================================================= --}}
+
 <div class="modal fade"
+
      id="noPermissionPersonModal"
+
      tabindex="-1"
+
      aria-labelledby="noPermissionPersonModalLabel"
+
      aria-hidden="true">
 
     <div class="modal-dialog modal-dialog-centered">
+
         <div class="modal-content border-0 shadow-lg"
+
              style="border-radius:16px; overflow:hidden;">
 
             <div class="modal-body text-center"
+
                  style="padding:42px 35px 35px;">
 
                 <div style="
+
                     width:82px;
+
                     height:82px;
+
                     margin:0 auto 22px;
+
                     border-radius:50%;
+
                     background:#FEF2F2;
+
                     border:1px solid #FECACA;
+
                     display:flex;
+
                     align-items:center;
+
                     justify-content:center;
+
                     color:#DC2626;
+
                     font-size:36px;
+
                 ">
+
                     <i class="bi bi-shield-lock-fill"></i>
+
                 </div>
 
                 <h5 id="noPermissionPersonModalLabel"
+
                     class="fw-bold mb-3"
+
                     style="color:#1F2937; font-size:20px;">
+
                     ไม่มีสิทธิ์เข้าถึงข้อมูล
+
                 </h5>
 
                 <p class="mb-2"
+
                    style="color:#6B7280; font-size:14px; line-height:1.8;">
+
                     บัญชีผู้ใช้งานของคุณไม่มีสิทธิ์<br>
+
                     เข้าถึงข้อมูลส่วนบุคคลในแฟ้ม
+
                     <strong style="color:#0B4F6C;">PERSON</strong>
+
                 </p>
 
                 <div style="
+
                     color:#9CA3AF;
+
                     font-size:12px;
+
                     line-height:1.7;
+
                     margin-bottom:25px;
+
                 ">
+
                     กรุณาติดต่อผู้ดูแลระบบ หากต้องการสิทธิ์ในการเข้าถึงข้อมูล
+
                 </div>
 
                 <button type="button"
+
                         class="btn"
+
                         data-bs-dismiss="modal"
+
                         style="
+
                             min-width:150px;
+
                             background:#0B4F6C;
+
                             border:1px solid #0B4F6C;
+
                             color:#FFFFFF;
+
                             border-radius:8px;
+
                             padding:10px 25px;
+
                             font-size:13px;
+
                             font-weight:600;
+
                         ">
+
                     <i class="bi bi-check-lg me-1"></i>
+
                     รับทราบ
+
                 </button>
 
             </div>
-        </div>
-    </div>
-</div>
 
+        </div>
+
+    </div>
+
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -2657,7 +2712,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
        IMPORT
 
-    \===================================================== */
+    \\===================================================== */
 
     const fileInput =
 
@@ -2666,8 +2721,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const importButton =
 
         document.getElementById('btnImportAllFiles');
-
-
 
     if (fileInput && importButton) {
 
@@ -2681,19 +2734,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     : null;
 
-
-
             const valid =
 
                 file &&
 
-                /\.(zip|csv|txt|xlsx)$/i.test(
+                /**\.**(zip|csv|txt|xlsx)$/i.test(
 
                     file.name
 
                 );
-
-
 
             importButton.disabled =
 
@@ -2703,13 +2752,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-
-
     /* =====================================================
 
        DELETE
 
-    \===================================================== */
+    \\===================================================== */
 
     const deleteConfirm =
 
@@ -2718,8 +2765,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const deleteButton =
 
         document.getElementById('btnDeleteAllFiles');
-
-
 
     if (deleteConfirm && deleteButton) {
 
@@ -2741,13 +2786,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-
-
     /* =====================================================
 
        SEARCH + PAGINATION
 
-    \===================================================== */
+    \\===================================================== */
 
     const searchInput =
 
@@ -2781,8 +2824,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         document.getElementById('filePageInfo');
 
-
-
     if (
 
         !searchInput ||
@@ -2800,8 +2841,6 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
 
     }
-
-
 
     const rows =
 
@@ -2825,11 +2864,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             );
 
-
-
     let currentPage = 1;
-
-
 
     function render() {
 
@@ -2840,8 +2875,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 .toLocaleLowerCase()
 
                 .trim();
-
-
 
         const filtered =
 
@@ -2857,8 +2890,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             );
 
-
-
         const size =
 
             Number(
@@ -2866,8 +2897,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 pageSize.value
 
             );
-
-
 
         const totalPages =
 
@@ -2882,8 +2911,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 )
 
             );
-
-
 
         currentPage =
 
@@ -2901,8 +2928,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             );
 
-
-
         const start =
 
             (currentPage - 1)
@@ -2910,8 +2935,6 @@ document.addEventListener('DOMContentLoaded', function () {
             *
 
             size;
-
-
 
         const visible =
 
@@ -2927,8 +2950,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             );
 
-
-
         rows.forEach(
 
             row => {
@@ -2941,8 +2962,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         );
 
-
-
         if (noResult) {
 
             noResult.classList.toggle(
@@ -2954,8 +2973,6 @@ document.addEventListener('DOMContentLoaded', function () {
             );
 
         }
-
-
 
         if (pageInfo) {
 
@@ -2975,8 +2992,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         }
 
-
-
         if (pageNumber) {
 
             pageNumber.textContent =
@@ -2985,21 +3000,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
         }
 
-
-
         prev.disabled =
 
             currentPage === 1;
-
-
 
         next.disabled =
 
             currentPage === totalPages;
 
     }
-
-
 
     searchInput.addEventListener(
 
@@ -3015,8 +3024,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     );
 
-
-
     pageSize.addEventListener(
 
         'change',
@@ -3030,8 +3037,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
     );
-
-
 
     prev.addEventListener(
 
@@ -3051,8 +3056,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     );
 
-
-
     next.addEventListener(
 
         'click',
@@ -3066,8 +3069,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
     );
-
-
 
     render();
 

@@ -2,791 +2,538 @@
 
 namespace App\Http\Controllers;
 
+
+
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\DB;
 
+use Illuminate\Support\Facades\Http;
+
 use Illuminate\Support\Facades\Cache;
 
-// Excel
+use Illuminate\Pagination\LengthAwarePaginator;
 
 use App\Exports\HealthExport;
 
 use Maatwebsite\Excel\Facades\Excel;
 
+
+
 class HealthController extends Controller
 
 {
+
+    private bool $sequentialDetails = false;
+
+    private const HEALTH = [1=>'ปกติ',2=>'ป่วยเรื้อรังที่ไม่ติดเตียง (เช่น หัวใจ เบาหวาน)',3=>'พิการพึ่งตนเองได้',4=>'ผู้ป่วยติดเตียง/พิการพึ่งตัวเองไม่ได้'];
+
+    private const LEVELS = ['very_hard'=>'อยู่ลำบาก','hard'=>'อยู่ยาก','good'=>'อยู่พอได้','fair'=>'อยู่ดี'];
+
+    private const PREFIX = [1=>'นาย',2=>'นาง',3=>'นางสาว',4=>'เด็กชาย',5=>'เด็กหญิง'];
+
+
+
+    private function fetch($endpoint, $params): array
+
+    {
+
+        $base = rtrim((string)config('services.pppconnext.base_url'), '/');
+
+        $token = (string)config('services.pppconnext.token');
+
+        if (!$base || !$token) throw new \RuntimeException('ยังไม่ได้ตั้งค่าการเชื่อมต่อ');
+
+        $cacheKey = "ppm:health:v6:".hash("sha256", $base."|".hash("sha256",$token)."|".$endpoint."|".json_encode($params));
+
+        return Cache::remember($cacheKey, now()->addMinutes(10), function() use($base,$token,$endpoint,$params) {
+
+        $res = Http::withToken($token)->acceptJson()->connectTimeout(8)->timeout(90)->get($base.'/api/open/'.$endpoint,$params);
+
+        $data = $res->json();
+
+        if (!$res->successful() || !is_array($data) || empty($data['success'])) throw new \RuntimeException('ไม่สามารถโหลดข้อมูลต้นทางได้: HTTP '.$res->status().' endpoint '.$endpoint.' page '.($params['page']??1));
+
+        return $data;
+
+        });
+
+    }
+
+
+
+    // Fetch a small batch concurrently; cached pages are reused.
+    private function fetchPages(array $params, array $pages): array
+    {
+        $base = rtrim((string)config('services.pppconnext.base_url'), '/');
+        $token = (string)config('services.pppconnext.token');
+        $endpoint = 'report-five-dimensions/detail.php';
+        $out = []; $missing = []; $keys = [];
+        foreach ($pages as $page) {
+            $query = $params + ['page'=>$page];
+            $keys[$page] = 'ppm:health:v6:'.hash('sha256',$base.'|'.hash('sha256',$token).'|'.$endpoint.'|'.json_encode($query));
+            $cached = Cache::get($keys[$page]);
+            if (is_array($cached)) $out[$page] = $cached;
+            else $missing[$page] = $query;
+        }
+        if ($missing) {
+            // Use sequential requests after the first pool failure in this request.
+            $responses = [];
+            if (!$this->sequentialDetails) {
+                try {
+                    $responses = Http::pool(function ($pool) use ($missing,$base,$token,$endpoint) {
+                        $requests = [];
+                        foreach ($missing as $page=>$query) {
+                            $requests[] = $pool->as('p'.$page)->withToken($token)->acceptJson()
+                                ->connectTimeout(4)->timeout(30)->get($base.'/api/open/'.$endpoint,$query);
+                        }
+                        return $requests;
+                    });
+                } catch (\Throwable $e) {
+                    $this->sequentialDetails = true;
+                }
+            }
+            foreach ($missing as $page=>$query) {
+                $response = $responses['p'.$page] ?? null;
+                $data = $response instanceof \Illuminate\Http\Client\Response && $response->successful() ? $response->json() : null;
+                if (!is_array($data) || empty($data['success'])) {
+                    $this->sequentialDetails = true;
+                    \Illuminate\Support\Facades\Log::warning('Health API sequential fallback', ['page'=>$page,'status'=>$response instanceof \Illuminate\Http\Client\Response ? $response->status() : null]);
+                    $data = $this->fetch($endpoint,$query);
+                }
+                Cache::put($keys[$page],$data,now()->addMinutes(10));
+                $out[$page] = $data;
+            }
+        }
+        return $out;
+    }
+
+    private function clean($v): string { return trim((string)$v); }
+
+    private function area($v): string { return preg_replace('/^(อำเภอ|อ\.|ตำบล|ต\.)\s*/u','',$this->clean($v)); }
+
+    private function key($year,$hc): string { return json_encode([$this->clean($year),$this->clean($hc)]); }
+
+    private function nameKey($v): string { return preg_replace('/\s+/u','',$this->clean($v)); }
+
+
+
+    private function load(Request $request, bool $export = false, ?array &$summaryOut = null, ?callable $sink = null, ?callable $progress = null): array
+
+    {
+
+        $year = $this->clean($request->get('survey_year')) ?: 'all';
+
+        if ($year !== 'all' && !preg_match('/^25\d{2}$/',$year)) abort(422,'ปีไม่ถูกต้อง');
+
+        $params = ['province_code'=>'93','year'=>$year];
+
+         $districtList = collect();
+
+        try { $districtList = Cache::remember('ppm_health_district_sql_v6', 3600, fn()=>DB::connection('sqlsrv')->table('dbo.survey_a')->distinct()->pluck('district_name_thai')->map(fn($v)=>$this->area($v))->filter()->unique()->sort()->values()); } catch (\Throwable $e) { report($e); }
+
+        $district = $this->area($request->get('district'));
+
+        if ($district !== '') {
+
+            $areas = collect(data_get($this->fetch('report-person/summary.php',$params),'data.items',[]));
+
+            $match = $areas->filter(fn($a)=>$this->area($a['district_name']??'')===$district);
+
+            if ($match->count()!==1 || empty($match->first()['district_id'])) throw new \RuntimeException('ไม่พบอำเภอที่เลือก');
+
+            $params['district_id']=$match->first()['district_id'];
+
+        }
+
+        $params['dim']='human';
+
+        $summary=$this->fetch('report-five-dimensions/summary.php',$params);
+
+        $items=collect(data_get($summary,'data.sections',[]))->flatMap(fn($s)=>$s['items']??[])->filter(fn($a)=>strtolower($a['field_name']??'')==='a6')->values();
+
+        $items=$items->filter(fn($a)=>isset(self::HEALTH[(string)($a['field_value']??'')]) || trim((string)($a['label']??''))==='ไม่ระบุ')->values();
+
+        $summaryOut = $items->all();
+
+        if ($items->isEmpty()) throw new \RuntimeException('ไม่พบข้อมูลสรุปสุขภาพ');
+
+        $rows=collect(); $issues=[];
+
+        $localFilters = collect(['subdistrict','house_id','fname','lname','cid','prefix','sex','agey','age_range'])->contains(fn($f)=>$request->filled($f));
+
+        $unknownOnly = $request->get('poverty') === 'ยังตรวจสอบข้อมูลไม่สำเร็จ';
+
+        $fast = !$export && !$localFilters && !$unknownOnly;
+
+        $offset=(max(1,(int)$request->get('page',1))-1)*20;
+
+        $total=0;
+
+        $subdistrictList=collect();
+
+        if ($district !== '' && !$sink) {
+
+            try { $subdistrictList=Cache::remember('ppm_health_tambon_v6_'.hash('sha256',$district.'|'.$year),3600,fn()=>DB::connection('sqlsrv')->table('dbo.survey_a')->where('district_name_thai',$district)->when($year!=='all',fn($q)=>$q->where('survey_year',$year))->distinct()->pluck('tambon_name_thai')->filter()->sort()->values()); } catch (\Throwable $e) { report($e); $issues[]='โหลดรายชื่อตำบลไม่สำเร็จ'; }
+
+        }
+
+        $planned = 0; $processed = 0; $written = 0;
+        if ($progress) {
+            foreach ($items as $item) {
+                $health = self::HEALTH[(string)($item['field_value']??'')] ?? '';
+                if ($request->filled('health') && $request->health !== ($health ?: '__NULL__')) continue;
+                $level = array_search($request->get('poverty'), self::LEVELS, true);
+                $planned += (int)($item[$level === false ? 'total' : $level] ?? 0);
+            }
+            $progress('api',0,$planned,0);
+        }
+
+        foreach ($items as $item) {
+
+            $code=(string)($item['field_value']??'');
+
+            if (!isset(self::HEALTH[$code]) && trim((string)($item['label']??'')) !== 'ไม่ระบุ') continue;
+
+            $health=self::HEALTH[$code]??'';
+
+            if ($request->filled('health') && $request->health !== ($health?:'__NULL__')) continue;
+
+            $levels = (!$request->filled('poverty') || $unknownOnly) ? [''=>''] : self::LEVELS;
+
+            foreach($levels as $level=>$label) {
+
+                if (!$unknownOnly && $request->filled('poverty') && $request->poverty!==$label) continue;
+
+                $countKey = $level === '' ? 'total' : $level;
+
+                if (!isset($item[$countKey]) || !is_numeric($item[$countKey])) throw new \RuntimeException('ข้อมูลสรุปไม่ครบ');
+
+                $expected=(int)$item[$countKey]; if (!$expected) continue;
+
+                $group=collect(); $seen=0;
+
+                $start=$total; $total+=$expected;
+
+                if($fast && ($offset >= $total || $offset+20 <= $start)) continue;
+
+                $from=max(0,$offset-$start); $to=min($expected,$offset+20-$start);
+
+                $pageSize=null; $prefetched=[]; $pageCount=0;
+
+                for($page=1;;$page++) {
+
+                    if ($progress) $progress('api',$processed,$planned,$written);
+                    $detailParams=$params+['field_name'=>'a6','field_value'=>$code,'poverty'=>$level];
+                    if ($export && !$sink && $page>1) {
+                        if (!isset($prefetched[$page])) $prefetched=$this->fetchPages($detailParams,range($page,min($page+3,$pageCount)));
+                        $data=$prefetched[$page]; unset($prefetched[$page]);
+                    } else $data=$sink ? $this->fetchExportPage($detailParams+['page'=>$page]) : $this->fetch('report-five-dimensions/detail.php',$detailParams+['page'=>$page]);
+
+                    $list=data_get($data,'data.items'); $pages=data_get($data,'meta.total_pages');
+
+                    if (!is_array($list)||!is_numeric($pages)||$pages<1 || (int)data_get($data,'meta.page',$page)!==$page) throw new \RuntimeException('ข้อมูลแบ่งหน้าไม่ครบ');
+
+                    if ($page===1) {
+
+                        $pageSize=count($list); $pageCount=(int)$pages;
+
+                        if (!$pageSize || (int)$pages !== (int)ceil($expected/$pageSize)) throw new \RuntimeException('จำนวนหน้าไม่ตรงกับยอดสรุป');
+
+                    }
+
+                    if (count($list)!==min($pageSize,$expected-($page-1)*$pageSize)) throw new \RuntimeException('จำนวนรายละเอียดไม่ตรงกับยอดสรุป');
+
+                    foreach($list as $i=>$a) {
+
+                        if($fast && (($page-1)*$pageSize+$i<$from || ($page-1)*$pageSize+$i >= $to)) continue;
+
+                        $full=$this->clean($a['full_name']??''); $title=''; $fname=$full; $lname='';
+
+                        foreach(['เด็กหญิง','เด็กชาย','นางสาว','นาย','นาง'] as $prefix) { if(str_starts_with($full,$prefix)) { $title=$prefix; $fname=trim(substr($full,strlen($prefix))); break; } }
+
+                        $parts=preg_split('/\s+/u',$fname,2); $fname=$parts[0]??''; $lname=$parts[1]??'';
+
+                        $group->push((object)[ 'survey_Year'=>$this->normalizeYear($a['survey_year']??''), 'house_Id'=>$this->clean($a['hc']??''), 'human_Member_fname'=>$fname, 'human_Member_lname'=>$lname, 'human_Member_title'=>$title, 'human_Order'=>'', 'human_Age_y'=>'', 'human_Sex'=>'', 'human_Health'=>$health, 'poverty_level_label'=>($this->clean($a['poverty_level_label']??$label)==='พออยู่ได้' ? 'อยู่พอได้' : ($this->clean($a['poverty_level_label']??$label) ?: 'ยังตรวจสอบข้อมูลไม่สำเร็จ')), 'api_address'=>$a['address']??'', 'survey_District'=>$district, 'survey_Subdistrict'=>'', 'human_Member_cid'=>'', 'survey_Informer_phone'=>'', 'latitude'=>'', 'longitude'=>'', 'house_Number'=>'', 'village_No'=>'', 'village_Name'=>'', 'survey_Postcode'=>'', '_full_name'=>$a['full_name']??'', '_member_no'=>$a['member_no']??'']);
+
+                    }
+
+                    $seen += count($list);
+                    $processed += count($list);
+                    if ($progress) $progress('api',$processed,$planned,$written);
+                    if ($sink && ($group->count() >= 1000 || $page >= (int)$pages)) {
+                        if ($progress) $progress('sql',$processed,$planned,$written);
+                        $this->enrich($group);
+                        $filtered=$this->filterRows($group,$request);
+                        $sink($filtered);
+                        $written += $filtered->count();
+                        if ($progress) $progress('write',$processed,$planned,$written);
+                        $group=collect();
+                    }
+                    if ($page >= (int)$pages || ($fast && $page*$pageSize >= $to)) break;
+
+                    if ($fast && $page===1) $page=max(1,(int)floor($from/$pageSize));
+
+                }
+
+                if (!$fast && ($sink ? $seen : $group->count())!==$expected) $issues[]="$label / ".($health?:'ไม่ระบุ').": สรุป $expected รายการ รายละเอียด {$group->count()} รายการ";
+
+                if (!$sink) $rows=$rows->concat($group);
+
+            }
+
+        }
+
+        if ($sink) return [$rows,$items,$districtList,$subdistrictList,$issues,0,false];
+        try { $this->enrich($rows); } catch (\Throwable $e) { report($e); if (collect(['subdistrict','cid','sex','agey','age_range'])->contains(fn($f)=>$request->filled($f))) throw new \RuntimeException('ไม่สามารถตรวจสอบตัวกรอง SQL'); $issues[]='ข้อมูลเพิ่มเติมจาก SQL ไม่ครบ'; }
+
+        if ($subdistrictList->isEmpty()) $subdistrictList=$rows->pluck('survey_Subdistrict')->filter()->unique()->sort()->values();
+
+        $rows=$this->filterRows($rows,$request);
+
+        return [$rows,$items,$districtList,$subdistrictList,$issues,$fast ? $total : $rows->count(),$fast];
+
+    }
+
+
+
+    private function filterRows($rows, Request $request)
+    {
+        $rows=$rows->filter(function($r) use($request){
+
+            if ($request->get('poverty') === 'ยังตรวจสอบข้อมูลไม่สำเร็จ' && $r->poverty_level_label !== 'ยังตรวจสอบข้อมูลไม่สำเร็จ') return false;
+
+            foreach(['house_id'=>'house_Id','fname'=>'human_Member_fname','lname'=>'human_Member_lname','cid'=>'human_Member_cid'] as $f=>$col) if($request->filled($f)&&!str_contains((string)$r->$col,$this->clean($request->get($f)))) return false;
+
+            if($request->filled('subdistrict')&&$this->area($r->survey_Subdistrict)!==$this->area($request->subdistrict)) return false;
+
+            if($request->filled('prefix')&&$r->human_Member_title!==(self::PREFIX[$request->prefix]??null)) return false;
+
+            if($request->filled('sex')&&$r->human_Sex!==$request->sex) return false;
+
+            if($request->filled('agey')&&(!is_numeric($r->human_Age_y)||(int)$r->human_Age_y!==(int)$request->agey)) return false;
+
+            if($request->filled('age_range')) { if(!is_numeric($r->human_Age_y)) return false; $age=(int)$r->human_Age_y; $range=$request->age_range; if($range==='98+') return $age>=98; if(!preg_match('/^(\d+)-(\d+)$/',$range,$m)) return false; return $age>=(int)$m[1]&&$age<=(int)$m[2]; }
+
+            return true;
+
+        })->values();
+
+        return $rows;
+    }
+
+    private function normalizeYear($value): string
+
+    {
+
+        $year = $this->clean($value);
+
+        if (preg_match('/^20\d{2}$/', $year)) return (string)((int)$year + 543);
+
+        if (preg_match('/^6\d$/', $year)) return '25'.$year;
+
+        return $year;
+
+    }
+
+
+
+    // Prefer a unique value, or a strictly newer timestamp when values conflict.
+
+    private function latestUnambiguous($records)
+
+    {
+
+        $records=$records->values();
+
+        if ($records->count() <= 1) return $records->first();
+
+        $stamp=fn($v)=>strtotime((string)($v->last_edit??$v->create_time??''));
+
+        $first=$records->first();
+
+        $t=$stamp($first);
+
+        if (!$t || $records->slice(1)->contains(fn($v)=>!$stamp($v)||$stamp($v)>=$t)) return null;
+
+        return $first;
+
+    }
+
+
+
+    private function enrich($rows): void
+
+    {
+
+        $db=DB::connection('sqlsrv'); $failed=false;
+        $profileCols=['HC','survey_year','TEL','lat','lng'];
+        try {
+            $available=Cache::remember('ppm_health_profile_columns_v8',3600,fn()=>collect($db->select("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='dbo' AND TABLE_NAME='survey_profile64'"))->pluck('COLUMN_NAME')->map(fn($v)=>strtolower($v))->all());
+            foreach (['MBNO','MB','MM','POSTCODE','last_edit','create_time'] as $col) if(in_array(strtolower($col),$available,true)) $profileCols[]=$col;
+        } catch (\Throwable $e) { report($e); }
+
+        foreach($rows->groupBy('survey_Year') as $year=>$group) {
+
+            if (!preg_match('/^25\d{2}$/',(string)$year)) continue;
+
+            foreach($group->groupBy('house_Id')->chunk(300) as $batch) {
+
+                $ids=$batch->keys()->map(fn($v)=>(string)$v)->filter(fn($v)=>$v!=='')->all(); if(!$ids) continue;
+
+                 $members=collect(); $profiles=collect();
+
+                try { $members=$db->table('dbo.survey_a')->whereIn('survey_year',[$year,(string)((int)$year-543),substr((string)$year,-2)])->whereIn('HC',$ids)->get(['HC','survey_year','a1','a2_1','a2_2','a2_3','a3_1','a4','popid','district_name_thai','tambon_name_thai'])->groupBy(fn($r)=>$this->clean($r->HC)); } catch (\Throwable $e) { report($e); $failed=true; }
+
+                try { $profiles=$db->table('dbo.survey_profile64')
+
+                    ->whereIn('HC',$ids)
+
+                    ->whereIn('survey_year', array_values(array_unique([$year, (string)((int)$year-543), substr((string)$year,-2)])))
+
+                    ->get($profileCols)->groupBy(fn($r)=>$this->clean($r->HC)); } catch (\Throwable $e) { report($e); $failed=true; }
+
+                foreach($batch as $hc=>$records) foreach($records as $r) {
+
+                    $p=$profiles->get($this->clean($hc),collect())
+
+                        ->filter(fn($v)=>$this->normalizeYear($v->survey_year??'')===(string)$year)
+
+                        ->sortByDesc(fn($v)=>(string)($v->last_edit??$v->create_time??''));
+
+                    // Household data is matched by HC and survey year, independently of member matching.
+
+                    $valid = $p->filter(function($v) {
+
+                        return is_numeric($v->lat ?? null) && is_numeric($v->lng ?? null)
+
+                            && abs((float)$v->lat)<=90 && abs((float)$v->lng)<=180
+
+                            && !((float)$v->lat==0 && (float)$v->lng==0);
+
+                    });
+
+                    $home=$p->first(); if($home) { $r->house_Number=$home->MBNO??''; $r->village_No=$home->MB??''; $r->village_Name=$home->MM??''; $r->survey_Postcode=$home->POSTCODE??''; }
+
+                    $point=$valid->first();
+
+                    if($point) { $r->latitude=$point->lat; $r->longitude=$point->lng; }
+
+                    $phones=$p->filter(fn($v)=>trim((string)($v->TEL??''))!=='');
+
+                    $phone=$phones->first();
+
+                    if($phone) $r->survey_Informer_phone=trim((string)$phone->TEL);
+
+                    $m=$members->get($this->clean($hc),collect())->filter(function($m) use($r){
+
+                        if ($this->normalizeYear($m->survey_year??'') !== $r->survey_Year) return false;
+
+                        $name=$this->nameKey(($m->a2_2??'').' '.($m->a2_3??'')); $prefix=self::PREFIX[$m->a2_1??'']??($m->a2_1??''); $full=$this->nameKey($r->_full_name);
+
+                        return $name!=='' && ($full===$name || $full===$this->nameKey($prefix.$name)) ;
+
+                    });
+
+                    if($m->count()>1 && $r->_member_no!=='') $m=$m->filter(fn($v)=>$this->clean($v->a1??'')===$this->clean($r->_member_no));
+
+                    if($m->count()!==1) continue; $m=$m->first();
+
+                    $r->human_Order=$m->a1??''; $r->human_Age_y=$m->a3_1??''; $r->human_Sex=[1=>'ชาย',2=>'หญิง'][$m->a4??'']??''; $r->human_Member_cid=$m->popid??''; $r->survey_District=$m->district_name_thai??$r->survey_District; $r->survey_Subdistrict=$m->tambon_name_thai??'';
+
+                }
+
+            }
+
+        }
+
+        if($failed) throw new \RuntimeException('ข้อมูล SQL Server บางส่วนไม่ครบ');
+
+    }
+
+
 
     public function index(Request $request)
 
     {
 
-        $actionUrl = route('health.index');
+        $total=0; $fast=false; $apiNotice=''; $apiSummary=['items'=>[],'error'=>'']; $all=collect(); $summaryOut=[]; $districtList=collect(); $subdistrictList=collect();
 
-        $conn         = DB::connection('sqlsrv');
+        try { [$all,$items,$districtList,$subdistrictList,$issues,$total,$fast]=$this->load($request, false, $summaryOut); $apiSummary['items']=$items->all(); if($issues) $apiNotice='ข้อสังเกตข้อมูล: '.implode(' / ',$issues); }
 
-        $mainTable    = '[dbo].[survey_a]';
+        catch(\Throwable $e) { report($e); $apiSummary['items']=$summaryOut; $apiSummary['error']='โหลดข้อมูลไม่สำเร็จหรือไม่ครบ กรุณาลองใหม่'; }
 
-        $profileTable = '[dbo].[survey_profile64]';
+        $page=max(1,(int)$request->get('page',1)); $rows=new LengthAwarePaginator(($fast ? $all : $all->forPage($page,20))->values(),$total,20,$page,['path'=>$request->url(),'query'=>$request->query()]);
 
-        // ======================
+        $actionUrl=route('health.index'); $HEALTH_OPTIONS=array_values(self::HEALTH); $HEALTH_NULL_TOKEN='__NULL__'; $counts=[]; $yearList=range((int)date('Y')+543,2564);
 
-        // อ่านคอลัมน์
+        $filters=[]; foreach(['health','district','subdistrict','house_id','survey_year','prefix','fname','lname','cid','agey','sex','age_range'] as $f) $filters[$f]=(string)$request->get($f,'');
 
-        // ======================
+        return view('health',compact('rows','apiSummary','apiNotice','actionUrl','HEALTH_OPTIONS','HEALTH_NULL_TOKEN','counts','yearList','districtList','subdistrictList')+$filters);
 
-        $colsMain = collect($conn->select("
+    }
 
-            SELECT COLUMN_NAME
-
-            FROM INFORMATION_SCHEMA.COLUMNS
-
-            WHERE TABLE_SCHEMA='dbo' AND TABLE_NAME='survey_a'
-
-        "))->pluck('COLUMN_NAME')->map(fn($c) => strtolower($c))->all();
-
-        $colsProfile = collect($conn->select("
-
-            SELECT COLUMN_NAME
-
-            FROM INFORMATION_SCHEMA.COLUMNS
-
-            WHERE TABLE_SCHEMA='dbo' AND TABLE_NAME='survey_profile64'
-
-        "))->pluck('COLUMN_NAME')->map(fn($c) => strtolower($c))->all();
-
-        $hasMainCol = fn($c) => in_array(strtolower($c), $colsMain, true);
-
-        $hasProfCol = fn($c) => in_array(strtolower($c), $colsProfile, true);
-
-        $pickMainCol = fn($cands, $f = null) => collect($cands)->first(fn($c) => $hasMainCol($c)) ?? $f;
-
-        $pickProfCol = fn($cands, $f = null) => collect($cands)->first(fn($c) => $hasProfCol($c)) ?? $f;
-
-        $colRef = fn($a, $c) => ($a && $c) ? "$a.[$c]" : null;
-
-        $trim   = fn($e) => "LTRIM(RTRIM($e))";
-
-        // ======================
-
-        // mapping
-
-        // ======================
-
-        $COL_HOUSE    = $pickMainCol(['HC'], 'HC');
-
-        $COL_FNAME    = $pickMainCol(['a2_2']);
-
-        $COL_LNAME    = $pickMainCol(['a2_3']);
-
-        $COL_AGE      = $pickMainCol(['a3_1']);
-
-        $COL_SEX      = $pickMainCol(['a4']);
-
-        $COL_HEALTH   = $pickMainCol(['a6', 'a5', 'health']);
-
-        $COL_YEAR     = $pickMainCol(['survey_year']);
-
-        $COL_POPID    = $pickMainCol(['popid']);
-
-        $COL_DISTRICT = $pickMainCol(['district_name_thai']);
-
-        $COL_TAMBON   = $pickMainCol(['tambon_name_thai']);
-
-        $COL_HOUSE_NO = $pickMainCol(['house_Number', 'house_number', 'MBNO']);
-
-        $COL_VILL_NO  = $pickMainCol(['village_No', 'village_no', 'MB']);
-
-        $COL_VILLAGE  = $pickMainCol(['village_Name', 'village_name', 'MM']);
-
-        $COL_POSTCODE = $pickMainCol(['POSTCODE', 'postcode']);
-
-        $P_COL_HOUSE  = $pickProfCol(['HC1'], 'HC1');
-
-        $P_COL_TEL    = $pickProfCol(['TEL']);
-
-        $P_COL_LAT    = $pickProfCol(['latx', 'LATX']);
-
-        $P_COL_LNG    = $pickProfCol(['lngy', 'LNGY']);
-
-        $districtRef = $colRef('u', $COL_DISTRICT);
-
-        $tambonRef   = $colRef('u', $COL_TAMBON);
-
-        // ======================
-
-        // filters
-
-        // ======================
-
-        $health      = trim((string) $request->get('health', ''));
-
-        $district    = trim((string) $request->get('district', ''));
-
-        $subdistrict = trim((string) $request->get('subdistrict', ''));
-
-        $house_id    = trim((string) $request->get('house_id', ''));
-
-        $survey_year = trim((string) $request->get('survey_year', ''));
-
-        $fname       = trim((string) $request->get('fname', ''));
-
-        $lname       = trim((string) $request->get('lname', ''));
-
-        $cid         = trim((string) $request->get('cid', ''));
-
-        $agey        = trim((string) $request->get('agey', ''));
-
-        $sex         = trim((string) $request->get('sex', ''));
-
-        $age_range   = trim((string) $request->get('age_range', ''));
-
-        $HEALTH_OPTIONS = [
-
-            'ปกติ',
-
-            'ป่วยเรื้อรังที่ไม่ติดเตียง (เช่น หัวใจ เบาหวาน)',
-
-            'พิการพึ่งตนเองได้',
-
-            'ผู้ป่วยติดเตียง/พิการพึ่งตัวเองไม่ได้',
-
-        ];
-
-        $HEALTH_NULL_TOKEN = '__NULL__';
-
-        $healthCaseSql = "
-
-            CASE TRY_CONVERT(int, u.$COL_HEALTH)
-
-                WHEN 1 THEN N'ปกติ'
-
-                WHEN 2 THEN N'ป่วยเรื้อรังที่ไม่ติดเตียง (เช่น หัวใจ เบาหวาน)'
-
-                WHEN 3 THEN N'พิการพึ่งตนเองได้'
-
-                WHEN 4 THEN N'ผู้ป่วยติดเตียง/พิการพึ่งตัวเองไม่ได้'
-
-                ELSE N''
-
-            END
-
-        ";
-
-        // ======================
-
-        // base query
-
-        // ======================
-
-        $baseQuery = $conn->table(DB::raw("$mainTable as u"))
-
-            ->leftJoin(DB::raw("$profileTable as p"), "u.$COL_HOUSE", "=", "p.$P_COL_HOUSE");
-
-        if ($district !== '' && $districtRef) {
-
-            $baseQuery->whereRaw($trim($districtRef) . " = ?", [$district]);
-
-        }
-
-        if ($subdistrict !== '' && $tambonRef) {
-
-            $baseQuery->whereRaw($trim($tambonRef) . " = ?", [$subdistrict]);
-
-        }
-
-        if ($house_id !== '' && $COL_HOUSE) {
-
-            $baseQuery->where("u.$COL_HOUSE", 'like', "%{$house_id}%");
-
-        }
-
-        if ($survey_year !== '' && $COL_YEAR) {
-
-            $baseQuery->where("u.$COL_YEAR", $survey_year);
-
-        }
-
-        if ($fname !== '' && $COL_FNAME) {
-
-            $baseQuery->where("u.$COL_FNAME", 'like', "%{$fname}%");
-
-        }
-
-        if ($lname !== '' && $COL_LNAME) {
-
-            $baseQuery->where("u.$COL_LNAME", 'like', "%{$lname}%");
-
-        }
-
-        if ($cid !== '' && $COL_POPID) {
-
-            $baseQuery->where("u.$COL_POPID", 'like', "%{$cid}%");
-
-        }
-
-        if ($sex !== '' && $COL_SEX) {
-
-            if ($sex === 'ชาย') {
-
-                $baseQuery->whereRaw("TRY_CONVERT(int, u.$COL_SEX) = 1");
-
-            } elseif ($sex === 'หญิง') {
-
-                $baseQuery->whereRaw("TRY_CONVERT(int, u.$COL_SEX) = 2");
-
-            } else {
-
-                $baseQuery->where("u.$COL_SEX", $sex);
-
+    private function fetchExportPage(array $params): array
+    {
+        for ($attempt=1; $attempt<=3; $attempt++) {
+            try { return $this->fetch('report-five-dimensions/detail.php',$params); }
+            catch (\Throwable $e) {
+                if ($attempt===3) throw $e;
+                sleep($attempt*2);
             }
-
         }
-
-        if ($agey !== '' && $COL_AGE) {
-
-            $baseQuery->whereRaw("TRY_CONVERT(int, u.$COL_AGE) = ?", [(int) $agey]);
-
-        }
-
-        if ($age_range !== '' && $COL_AGE) {
-
-            if (preg_match('/^(**\d**+)-(**\d**+)$/', $age_range, $m)) {
-
-                $baseQuery->whereBetween(DB::raw("TRY_CONVERT(int, u.$COL_AGE)"), [(int) $m[1], (int) $m[2]]);
-
-            } elseif (preg_match('/^(**\d**+)**\\+**$/', $age_range, $m)) {
-
-                $baseQuery->whereRaw("TRY_CONVERT(int, u.$COL_AGE) >= ?", [(int) $m[1]]);
-
-            }
-
-        }
-
-        if ($health !== '') {
-
-            if ($health === $HEALTH_NULL_TOKEN) {
-
-                $baseQuery->whereRaw("($healthCaseSql = N'' OR $healthCaseSql IS NULL)");
-
-            } else {
-
-                $baseQuery->whereRaw("$healthCaseSql = ?", [$health]);
-
-            }
-
-        }
-
-        // ======================
-
-        // rows
-
-        // ======================
-
-        $rows = (clone $baseQuery)
-
-            ->selectRaw("
-
-                u.$COL_HOUSE as house_Id,
-
-                u.$COL_FNAME as human_Member_fname,
-
-                u.$COL_LNAME as human_Member_lname,
-
-                u.$COL_AGE as human_Age_y,
-
-                u.$COL_YEAR as survey_Year,
-
-                CASE TRY_CONVERT(int, u.$COL_SEX)
-
-                    WHEN 1 THEN N'ชาย'
-
-                    WHEN 2 THEN N'หญิง'
-
-                    ELSE N''
-
-                END as human_Sex,
-
-                $healthCaseSql as human_Health,
-
-                " . ($COL_DISTRICT ? "u.$COL_DISTRICT" : "NULL") . " as survey_District,
-
-                " . ($COL_TAMBON ? "u.$COL_TAMBON" : "NULL") . " as survey_Subdistrict,
-
-                " . ($COL_POPID ? "u.$COL_POPID" : "NULL") . " as human_Member_cid,
-
-                " . ($COL_HOUSE_NO ? "u.$COL_HOUSE_NO" : "NULL") . " as house_Number,
-
-                " . ($COL_VILL_NO ? "u.$COL_VILL_NO" : "NULL") . " as village_No,
-
-                " . ($COL_VILLAGE ? "u.$COL_VILLAGE" : "NULL") . " as village_Name,
-
-                " . ($COL_POSTCODE ? "u.$COL_POSTCODE" : "NULL") . " as survey_Postcode,
-
-                " . ($P_COL_TEL ? "p.$P_COL_TEL" : "NULL") . " as survey_Informer_phone,
-
-                " . ($P_COL_LAT ? "p.$P_COL_LAT" : "NULL") . " as latitude,
-
-                " . ($P_COL_LNG ? "p.$P_COL_LNG" : "NULL") . " as longitude,
-
-                NULL as human_Order,
-
-                NULL as human_Member_title
-
-            ")
-
-            ->orderByDesc("u.$COL_YEAR")
-
-            ->paginate(20)
-
-            ->withQueryString();
-
-        // ======================
-
-        // counts
-
-        // ======================
-
-        $countRows = (clone $baseQuery)
-
-            ->selectRaw("$healthCaseSql as human_Health")
-
-            ->get();
-
-        $counts = [
-
-            'ปกติ' => 0,
-
-            'ป่วยเรื้อรังที่ไม่ติดเตียง (เช่น หัวใจ เบาหวาน)' => 0,
-
-            'พิการพึ่งตนเองได้' => 0,
-
-            'ผู้ป่วยติดเตียง/พิการพึ่งตัวเองไม่ได้' => 0,
-
-            $HEALTH_NULL_TOKEN => 0,
-
-        ];
-
-        foreach ($countRows as $r) {
-
-            $label = trim((string) ($r->human_Health ?? ''));
-
-            if ($label === '') {
-
-                $counts[$HEALTH_NULL_TOKEN]++;
-
-            } elseif (isset($counts[$label])) {
-
-                $counts[$label]++;
-
-            }
-
-        }
-
-        // ======================
-
-        // district list
-
-        // ======================
-
-        $districtList = Cache::remember('health_district_list', 600, function () use ($conn, $mainTable, $COL_DISTRICT) {
-
-            return $conn->table(DB::raw("$mainTable as u"))
-
-                ->selectRaw("DISTINCT LTRIM(RTRIM(u.$COL_DISTRICT)) as district_name_thai")
-
-                ->whereNotNull("u.$COL_DISTRICT")
-
-                ->whereRaw("LTRIM(RTRIM(u.$COL_DISTRICT)) <> ''")
-
-                ->orderBy('district_name_thai')
-
-                ->pluck('district_name_thai');
-
-        });
-
-        // ======================
-
-        // subdistrict list
-
-        // ======================
-
-        $subdistrictList = collect([]);
-
-        if ($district !== '') {
-
-            $subdistrictList = Cache::remember('health_subdistrict_list_' . md5($district), 600, function () use ($conn, $mainTable, $COL_DISTRICT, $COL_TAMBON, $district, $trim) {
-
-                return $conn->table(DB::raw("$mainTable as u"))
-
-                    ->selectRaw("DISTINCT LTRIM(RTRIM(u.$COL_TAMBON)) as tambon_name_thai")
-
-                    ->whereNotNull("u.$COL_TAMBON")
-
-                    ->whereRaw("LTRIM(RTRIM(u.$COL_TAMBON)) <> ''")
-
-                    ->whereRaw($trim("u.$COL_DISTRICT") . " = ?", [$district])
-
-                    ->orderBy('tambon_name_thai')
-
-                    ->pluck('tambon_name_thai');
-
-            });
-
-        }
-
-        // ======================
-
-        // year list (อัตโนมัติ)
-
-        // ======================
-
-        $startYear   = 2564;
-        $currentYear = (int) date('Y') + 543;
-
-        $dbYearList = Cache::remember('health_year_list', 600, function () use ($conn, $mainTable, $COL_YEAR) {
-
-            return $conn->table(DB::raw("$mainTable as u"))
-
-                ->selectRaw("DISTINCT TRY_CONVERT(int, u.$COL_YEAR) as survey_year")
-
-                ->whereNotNull("u.$COL_YEAR")
-
-                ->orderByDesc('survey_year')
-
-                ->pluck('survey_year')
-
-                ->filter(fn($y) => !is_null($y) && $y !== '')
-
-                ->values();
-
-        });
-
-        // รวมปีที่มีจริงในฐานข้อมูลกับปีตั้งแต่ 2564 ถึงปีปัจจุบัน
-        // ทำให้ปีใหม่ เช่น 2570 เพิ่มให้อัตโนมัติ แม้ยังไม่มีข้อมูลในฐาน
-        $yearList = collect($dbYearList)
-
-            ->merge(range($currentYear, $startYear))
-
-            ->map(fn($y) => (string) $y)
-
-            ->unique()
-
-            ->sortDesc()
-
-            ->values();
-
-        return view('health', compact(
-
-            'actionUrl',
-
-            'health',
-
-            'district',
-
-            'subdistrict',
-
-            'house_id',
-
-            'survey_year',
-
-            'fname',
-
-            'lname',
-
-            'cid',
-
-            'agey',
-
-            'sex',
-
-            'age_range',
-
-            'rows',
-
-            'counts',
-
-            'districtList',
-
-            'subdistrictList',
-
-            'yearList',
-
-            'HEALTH_OPTIONS',
-
-            'HEALTH_NULL_TOKEN'
-
-        ));
-
+        throw new \RuntimeException('API retry failed');
     }
 
-   public function export(Request $request)
-
-{
-
-    $year = trim((string) $request->get('survey_year', ''));
-
-    $filename = $year !== '' 
-
-        ? "รายงานข้อมูลสุขภาพ_{$year}.xlsx"
-
-        : 'รายงานข้อมูลสุขภาพ.xlsx';
-
-    $rows = DB::connection('sqlsrv')
-
-        ->table(DB::raw('[dbo].[survey_a] as u'))
-
-        ->leftJoin(DB::raw('[dbo].[survey_profile64] as p'), 'u.HC', '=', 'p.HC1')
-
-        ->selectRaw("
-
-            u.HC as house_Id,
-
-            u.a2_2 as human_Member_fname,
-
-            u.a2_3 as human_Member_lname,
-
-            u.a3_1 as human_Age_y,
-
-            u.survey_year as survey_Year,
-
-            CASE TRY_CONVERT(int, u.a4)
-
-                WHEN 1 THEN N'ชาย'
-
-                WHEN 2 THEN N'หญิง'
-
-                ELSE N''
-
-            END as human_Sex,
-
-            CASE TRY_CONVERT(int, u.a6)
-
-                WHEN 1 THEN N'ปกติ'
-
-                WHEN 2 THEN N'ป่วยเรื้อรังที่ไม่ติดเตียง (เช่น หัวใจ เบาหวาน)'
-
-                WHEN 3 THEN N'พิการพึ่งตนเองได้'
-
-                WHEN 4 THEN N'ผู้ป่วยติดเตียง/พิการพึ่งตัวเองไม่ได้'
-
-                ELSE N''
-
-            END as human_Health,
-
-            u.district_name_thai as survey_District,
-
-            u.tambon_name_thai as survey_Subdistrict,
-
-            u.popid as human_Member_cid,
-
-            p.MBNO as house_Number,
-
-p.MB as village_No,
-
-p.MM as village_Name,
-
-p.POSTCODE as survey_Postcode,
-
-p.TEL as survey_Informer_phone,
-
-p.latx as latitude,
-
-p.lngy as longitude
-
-        ");
-
-    // ======================
-
-    // FILTER
-
-    // ======================
-
-    if ($request->filled('survey_year')) {
-
-        $rows->where('u.survey_year', $request->survey_year);
-
+    public function startExport(Request $request)
+    {
+        $filters = $request->only(['health','district','subdistrict','house_id','survey_year','prefix','fname','lname','cid','agey','sex','age_range','poverty']);
+        foreach ($filters as $value) if (!is_scalar($value) || strlen((string)$value)>500) abort(422);
+        $owner = hash('sha256', $request->session()->getId());
+        $id = \App\Support\HealthExportSpool::create($owner,$filters);
+        return response()->json(['id'=>$id]);
     }
 
-    if ($request->filled('district')) {
-
-        $rows->whereRaw(
-
-            "LTRIM(RTRIM(u.district_name_thai)) = ?",
-
-            [$request->district]
-
-        );
-
-    }
-
-    if ($request->filled('subdistrict')) {
-
-        $rows->whereRaw(
-
-            "LTRIM(RTRIM(u.tambon_name_thai)) = ?",
-
-            [$request->subdistrict]
-
-        );
-
-    }
-
-    if ($request->filled('house_id')) {
-
-        $rows->where('u.HC', 'like', '%' . $request->house_id . '%');
-
-    }
-
-    if ($request->filled('fname')) {
-
-        $rows->where('u.a2_2', 'like', '%' . $request->fname . '%');
-
-    }
-
-    if ($request->filled('lname')) {
-
-        $rows->where('u.a2_3', 'like', '%' . $request->lname . '%');
-
-    }
-
-    if ($request->filled('cid')) {
-
-        $rows->where('u.popid', 'like', '%' . $request->cid . '%');
-
-    }
-
-    if ($request->filled('sex')) {
-
-        if ($request->sex === 'ชาย') {
-
-            $rows->whereRaw("TRY_CONVERT(int, u.a4) = 1");
-
-        }
-
-        if ($request->sex === 'หญิง') {
-
-            $rows->whereRaw("TRY_CONVERT(int, u.a4) = 2");
-
-        }
-
-    }
-
-    if ($request->filled('agey')) {
-
-        $rows->whereRaw(
-
-            "TRY_CONVERT(int, u.a3_1) = ?",
-
-            [(int)$request->agey]
-
-        );
-
-    }
-
-    if ($request->filled('age_range')) {
-
-        $ageRange = $request->age_range;
-
-        if (preg_match('/^(**\d**+)-(**\d**+)$/', $ageRange, $m)) {
-
-            $rows->whereBetween(
-
-                DB::raw("TRY_CONVERT(int, u.a3_1)"),
-
-                [(int)$m[1], (int)$m[2]]
-
-            );
-
-        }
-
-        elseif (preg_match('/^(**\d**+)**\\+**$/', $ageRange, $m)) {
-
-            $rows->whereRaw(
-
-                "TRY_CONVERT(int, u.a3_1) >= ?",
-
-                [(int)$m[1]]
-
-            );
-
-        }
-
-    }
-
-    if ($request->filled('health')) {
-
-        if ($request->health === '__NULL__') {
-
-            $rows->whereRaw("
-
-                (
-
-                    CASE TRY_CONVERT(int, u.a6)
-
-                        WHEN 1 THEN N'ปกติ'
-
-                        WHEN 2 THEN N'ป่วยเรื้อรังที่ไม่ติดเตียง (เช่น หัวใจ เบาหวาน)'
-
-                        WHEN 3 THEN N'พิการพึ่งตนเองได้'
-
-                        WHEN 4 THEN N'ผู้ป่วยติดเตียง/พิการพึ่งตัวเองไม่ได้'
-
-                        ELSE N''
-
-                    END = N''
-
-                )
-
-            ");
-
-        } else {
-
-            $rows->whereRaw("
-
-                CASE TRY_CONVERT(int, u.a6)
-
-                    WHEN 1 THEN N'ปกติ'
-
-                    WHEN 2 THEN N'ป่วยเรื้อรังที่ไม่ติดเตียง (เช่น หัวใจ เบาหวาน)'
-
-                    WHEN 3 THEN N'พิการพึ่งตนเองได้'
-
-                    WHEN 4 THEN N'ผู้ป่วยติดเตียง/พิการพึ่งตัวเองไม่ได้'
-
-                    ELSE N''
-
-                END = ?
-
-            ", [$request->health]);
-
-        }
-
-    }
-
-    $rows = $rows
-
-        ->orderByDesc('u.survey_year')
-
-        ->get();
-
-
-
-$exportRows = $rows instanceof \Illuminate\Pagination\LengthAwarePaginator
-
-    ? collect($rows->items())
-
-    : collect($rows);
-
-return Excel::download(
-
-    new HealthExport($exportRows),
-
-    $filename
-
+    public function export(Request $request)
+    {
+        $id = (string)$request->query('job','');
+        $state = \App\Support\HealthExportSpool::read($id);
+        abort_unless($state && hash_equals($state['owner'],hash('sha256',$request->session()->getId())),404);
+        if ($request->query('download') === '1') {
+            abort_unless($state['status']==='done',409);
+            $path=\App\Support\HealthExportSpool::path($id).'/health.xlsx';
+            abort_unless(is_file($path),404);
+            $now = now('Asia/Bangkok');
+
+$date = $now->format('d-m-') . ($now->year + 543);
+
+$fileName = 'ข้อมูลสุขภาพจังหวัดพัทลุง_' . $date . '.xlsx';
+
+return response()->download(
+    $path,
+    $fileName,
+    [
+        'Cache-Control' => 'private, no-store',
+        'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ]
 );
+        }
+        return response()->json(array_intersect_key($state,array_flip(['status','stage','processed','total','written','updated'])))->header('Cache-Control','private, no-store');
+    }
 
-} 
-
+    public function runExportFile(array $filters, string $file, callable $progress): void
+    {
+        $writer=null;
+        try {
+            $writer=new HealthExport($file);
+            $summary=null;
+            [, , , , $issues]=$this->load(Request::create('/','GET',$filters),true,$summary,fn($batch)=>$writer->append($batch),$progress);
+            if ($issues) throw new \RuntimeException(implode(' / ',$issues));
+            $writer->close();
+        } catch (\Throwable $e) {
+            if ($writer) { try {$writer->close();} catch (\Throwable $ignored) {} }
+            if (is_file($file)) unlink($file);
+            throw $e;
+        }
+    }
 }

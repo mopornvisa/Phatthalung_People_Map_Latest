@@ -195,11 +195,15 @@ class DashboardController extends Controller
         // ======================
 
         $startYear   = 2564;
+
         $currentYear = (int) date('Y') + 543;
 
         $YEAR_OPTIONS = array_merge(
+
             ['all'],
+
             array_map('strval', range($startYear, $currentYear))
+
         );
 
         $healthMap = [
@@ -254,9 +258,9 @@ class DashboardController extends Controller
 
             if ($ageRange === '') return [null, null];
 
-            if (preg_match('/^(**\d**+)**\\-**(**\d**+)$/', $ageRange, $m)) return [(int)$m[1], (int)$m[2]];
+            if (preg_match('/^(\d+)-(\d+)$/', $ageRange, $m)) return [(int)$m[1], (int)$m[2]];
 
-            if (preg_match('/^(**\d**+)**\\+**$/', $ageRange, $m)) return [(int)$m[1], null];
+            if (preg_match('/^(**\d**+)**\\\\+**$/', $ageRange, $m)) return [(int)$m[1], null];
 
             return [null, null];
 
@@ -584,7 +588,95 @@ class DashboardController extends Controller
 
         // ======================
 
-        // เพศ
+               // จำนวนอำเภอและตำบลที่มีข้อมูลจริงตามตัวกรอง
+
+       // ใช้ survey_a โดยตรง ไม่ JOIN เพื่อป้องกันการนับซ้ำ
+
+       $totalDistricts = $COL_DISTRICT
+
+           ? (clone $q)->whereNotNull("u.$COL_DISTRICT")
+
+               ->whereRaw("LTRIM(RTRIM(u.[$COL_DISTRICT])) <> N''")
+
+               ->distinct()->count("u.$COL_DISTRICT")
+
+           : null;
+
+       // นับตำบลที่มีข้อมูลจริงตามปีและตัวกรองที่เลือก
+
+      // ใช้คู่ (อำเภอ, ตำบล) เพื่อไม่ให้นับชื่อที่ซ้ำกันข้ามอำเภอผิด
+
+      $totalSubdistricts = null;
+
+      if ($COL_DISTRICT && $COL_TAMBON) {
+
+          $districtExpr = "LTRIM(RTRIM(u.[$COL_DISTRICT]))";
+
+          $tambonExpr = "LTRIM(RTRIM(u.[$COL_TAMBON]))";
+
+          $tambonQuery = (clone $q)
+
+              ->whereNotNull("u.$COL_DISTRICT")
+
+              ->whereNotNull("u.$COL_TAMBON")
+
+              ->whereRaw("$districtExpr <> N''")
+
+              ->whereRaw("$tambonExpr <> N''")
+
+              ->selectRaw("$districtExpr AS district_name, $tambonExpr AS tambon_name")
+
+              ->groupByRaw("$districtExpr, $tambonExpr");
+
+          $totalSubdistricts = $conn->query()
+
+              ->fromSub($tambonQuery, 'survey_tambons')
+
+              ->count();
+
+      }
+
+        // ======================
+
+        // โครงสร้างอายุ (จำนวนสมาชิกตามตัวกรอง)
+
+        // ======================
+
+        $ageGroups = ['0–14 ปี'=>0, '15–59 ปี'=>0, '60 ปีขึ้นไป'=>0, 'ไม่ระบุอายุ'=>0];
+
+        if ($COL_AGE) {
+
+            $ageExpr = "TRY_CONVERT(int, NULLIF(LTRIM(RTRIM(CAST(u.[$COL_AGE] AS NVARCHAR(30)))), N''))";
+
+            $ageRow = (clone $q)->selectRaw("
+
+                SUM(CASE WHEN $ageExpr BETWEEN 0 AND 14 THEN 1 ELSE 0 END) AS age_child,
+
+                SUM(CASE WHEN $ageExpr BETWEEN 15 AND 59 THEN 1 ELSE 0 END) AS age_work,
+
+                SUM(CASE WHEN $ageExpr BETWEEN 60 AND 130 THEN 1 ELSE 0 END) AS age_senior,
+
+                SUM(CASE WHEN $ageExpr IS NULL OR $ageExpr NOT BETWEEN 0 AND 130 THEN 1 ELSE 0 END) AS age_unknown
+
+            ")->first();
+
+            $ageGroups = [
+
+                '0–14 ปี'=>(int)($ageRow->age_child ?? 0),
+
+                '15–59 ปี'=>(int)($ageRow->age_work ?? 0),
+
+                '60 ปีขึ้นไป'=>(int)($ageRow->age_senior ?? 0),
+
+                'ไม่ระบุอายุ'=>(int)($ageRow->age_unknown ?? 0),
+
+            ];
+
+        }
+
+       // ======================
+
+       // เพศ
 
         // ======================
 
@@ -852,7 +944,8 @@ class DashboardController extends Controller
 
                     ".$trim("u.[$COL_DISTRICT]")." AS label,
 
-                    COUNT(DISTINCT u.[$COL_HOUSE]) AS total
+                    COUNT(DISTINCT u.[$COL_HOUSE]) AS total,
+                    COUNT(*) AS members
 
                 ")
 
@@ -870,6 +963,25 @@ class DashboardController extends Controller
 
             $householdsByDistrict = collect();
 
+        }
+
+        // สรุปครัวเรือนและสมาชิกแยกรายตำบล (อำเภอ + ตำบล)
+        // ใช้ตัวกรองชุดเดียวกับสรุปรายอำเภอ เพื่อให้ตัวเลขสอดคล้องกัน
+        if ($COL_DISTRICT && $COL_TAMBON && $COL_HOUSE) {
+            $tbQ = $conn->table(DB::raw("$mainTable as u"));
+            $tbQ = $applyCommonFilters($tbQ);
+            $districtNameExpr = $trim("u.[$COL_DISTRICT]");
+            $tambonNameExpr = $trim("u.[$COL_TAMBON]");
+            $householdsByTambon = $tbQ
+                ->selectRaw("$districtNameExpr AS district, $tambonNameExpr AS tambon, COUNT(DISTINCT u.[$COL_HOUSE]) AS total, COUNT(*) AS members")
+                ->whereNotNull("u.$COL_DISTRICT")
+                ->whereNotNull("u.$COL_TAMBON")
+                ->whereRaw("$districtNameExpr <> N''")
+                ->whereRaw("$tambonNameExpr <> N''")
+                ->groupByRaw("$districtNameExpr, $tambonNameExpr")
+                ->get();
+        } else {
+            $householdsByTambon = collect();
         }
 
         // ======================
@@ -1222,6 +1334,10 @@ class DashboardController extends Controller
 
             'totalMembers',
 
+           'totalDistricts',
+
+           'totalSubdistricts',
+
             'labels',
 
             'datasets',
@@ -1230,6 +1346,8 @@ class DashboardController extends Controller
 
             'healthCounts',
 
+            'ageGroups',
+
             'welfareTotal',
 
             'welfareReceived',
@@ -1237,6 +1355,7 @@ class DashboardController extends Controller
             'welfareNotReceived',
 
             'householdsByDistrict',
+            'householdsByTambon',
 
             'capSummary',
 
