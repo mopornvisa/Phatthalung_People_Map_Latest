@@ -1301,56 +1301,42 @@
 
 
 <script>
-document.getElementById('healthExportBtn')?.addEventListener('click', async function(e){
- e.preventDefault(); const btn=this; if(btn.dataset.busy)return; btn.dataset.busy='1';
- const overlay=document.createElement('div'); overlay.className='ppm-export-overlay';
- overlay.innerHTML=`<div class="ppm-export-dialog" role="dialog" aria-modal="true"><div class="ppm-export-symbol"><i class="bi bi-file-earmark-excel"></i></div><h5 class="fw-bold">กำลังเตรียมไฟล์ Excel</h5><p class="small text-secondary" id="exportMessage" aria-live="polite">กำลังส่งงาน...</p><div class="ppm-export-track"><div class="ppm-export-fill indeterminate"></div></div><div class="small mt-2" id="exportStatus"></div><button type="button" class="btn btn-outline-success mt-4" id="exportClose">ซ่อนหน้าต่าง</button></div>`;
- document.body.appendChild(overlay);
- const msg=overlay.querySelector('#exportMessage'), status=overlay.querySelector('#exportStatus'), fill=overlay.querySelector('.ppm-export-fill');
- overlay.querySelector('#exportClose').onclick=()=>{overlay.style.display='none';};
- const base=new URL(btn.href); const storageKey='ppm-health-export-job:'+base.search;
- try {
-  let id=sessionStorage.getItem(storageKey);
-  if(!id){
-   const res=await fetch(@json(route('health.export.start')),{method:'POST',credentials:'same-origin',headers:{'X-CSRF-TOKEN':@json(csrf_token()),'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(base.searchParams))});
-   if(!res.ok)throw new Error('HTTP '+res.status); id=(await res.json()).id; sessionStorage.setItem(storageKey,id);
-  }
-  const poll=new URL(base);poll.search='';poll.searchParams.set('job',id);
-  while(true){
-   const res=await fetch(poll,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
-   if(!res.ok){if(res.status===404)sessionStorage.removeItem(storageKey);throw new Error('HTTP '+res.status);}
-   const d=await res.json();
-   if(d.status==='failed'){sessionStorage.removeItem(storageKey);throw new Error('งานส่งออกไม่สำเร็จ กรุณาตรวจสอบ Worker และ Log');}
-   if(d.status==='done'){
-    fill.classList.remove('indeterminate');fill.style.width='100%';msg.textContent='ไฟล์พร้อมดาวน์โหลด';status.textContent='100% • '+Number(d.written).toLocaleString()+' รายการ';
-    poll.searchParams.set('download','1');
-    const a=document.createElement('a');
-    a.href=poll.href;
-    a.setAttribute('download','');
-    a.setAttribute('data-no-loading','1');
-    a.style.display='none';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    sessionStorage.removeItem(storageKey);
-    overlay.querySelector('h5').textContent='เตรียมไฟล์ Excel สำเร็จ';
-    msg.textContent='ส่งคำขอดาวน์โหลดแล้ว';
-    setTimeout(()=>overlay.remove(),1200);
-    break;
-   }
-   msg.textContent = ({
-    queued: 'กำลังเตรียมข้อมูล',
-    summary: 'กำลังตรวจสอบข้อมูล',
-    api: 'กำลังรวบรวมข้อมูล',
-    sql: 'กำลังประมวลผลข้อมูล',
-    write: 'กำลังสร้างไฟล์ Excel'
-})[d.stage] || 'กำลังประมวลผล';
-   if(d.total>0){const n=Math.min(99,Math.floor(d.processed/d.total*100));fill.classList.remove('indeterminate');fill.style.width=n+'%';status.textContent=n+'% • ตรวจสอบ '+Number(d.processed).toLocaleString()+' / '+Number(d.total).toLocaleString()+' • ส่งออกแล้ว '+Number(d.written).toLocaleString();}
-   if(Date.now()/1000-d.updated>300)msg.textContent+=' (ยังไม่ได้รับสถานะใหม่เกิน 5 นาที)';
-   await new Promise(r=>setTimeout(r,2000));
-  }
- }catch(err){overlay.style.display='';msg.textContent=err.message;fill.classList.remove('indeterminate');status.textContent='กด Export อีกครั้งเพื่อตรวจสอบงาน';}
- finally{delete btn.dataset.busy;overlay.querySelector('#exportClose').textContent='ปิด';overlay.querySelector('#exportClose').onclick=()=>overlay.remove();}
+document.getElementById('healthExportBtn')?.addEventListener('click', async function(e) {
+    e.preventDefault();
+    const btn = this;
+    if (btn.dataset.busy) return;
+    btn.dataset.busy = '1';
+    const overlay = document.createElement('div');
+    overlay.className = 'ppm-export-overlay';
+    overlay.innerHTML = `<div class="ppm-export-dialog" role="dialog" aria-modal="true"><div class="ppm-export-symbol"><i class="bi bi-file-earmark-excel"></i></div><h5 class="fw-bold">กำลังเตรียมไฟล์ Excel</h5><p class="small text-secondary" aria-live="polite">กำลังรวบรวมข้อมูล กรุณารอสักครู่ และอย่าปิดหน้าเว็บ</p><div class="ppm-export-track"><div class="ppm-export-fill indeterminate"></div></div><button type="button" class="btn btn-outline-success mt-4 d-none">ปิด</button></div>`;
+    document.body.appendChild(overlay);
+    const msg = overlay.querySelector('p');
+    const fill = overlay.querySelector('.ppm-export-fill');
+    const close = overlay.querySelector('button');
+    close.onclick = () => overlay.remove();
+    try {
+        const res = await fetch(btn.href, {credentials:'same-origin', cache:'no-store'});
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!(res.headers.get('content-type') || '').includes('spreadsheetml.sheet')) throw new Error('ไม่ได้รับไฟล์ Excel กรุณาเข้าสู่ระบบใหม่');
+        const blob = await res.blob();
+        const disposition = res.headers.get('content-disposition') || '';
+        const match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+        const filename = match ? decodeURIComponent(match[1]) : 'ข้อมูลสุขภาพจังหวัดพัทลุง.xlsx';
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        fill.classList.remove('indeterminate'); fill.style.width = '100%';
+        overlay.querySelector('h5').textContent = 'เตรียมไฟล์ Excel สำเร็จ';
+        msg.textContent = 'ส่งคำขอดาวน์โหลดแล้ว';
+        setTimeout(() => overlay.remove(), 1200);
+    } catch (err) {
+        fill.classList.remove('indeterminate'); fill.style.width = '0';
+        overlay.querySelector('h5').textContent = 'ส่งออก Excel ไม่สำเร็จ';
+        msg.textContent = err.message + ' — กรุณาลองใหม่ หรือเลือกปีและอำเภอ';
+        close.classList.remove('d-none');
+    } finally { delete btn.dataset.busy; }
 });
 </script>
 </body>

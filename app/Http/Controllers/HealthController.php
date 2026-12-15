@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
-
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\DB;
@@ -15,9 +13,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 use App\Exports\HealthExport;
-
-use Maatwebsite\Excel\Facades\Excel;
-
 
 
 class HealthController extends Controller
@@ -31,8 +26,6 @@ class HealthController extends Controller
     private const LEVELS = ['very_hard'=>'อยู่ลำบาก','hard'=>'อยู่ยาก','good'=>'อยู่พอได้','fair'=>'อยู่ดี'];
 
     private const PREFIX = [1=>'นาย',2=>'นาง',3=>'นางสาว',4=>'เด็กชาย',5=>'เด็กหญิง'];
-
-
 
     private function fetch($endpoint, $params): array
 
@@ -60,63 +53,103 @@ class HealthController extends Controller
 
     }
 
-
-
     // Fetch a small batch concurrently; cached pages are reused.
+
     private function fetchPages(array $params, array $pages): array
+
     {
+
         $base = rtrim((string)config('services.pppconnext.base_url'), '/');
+
         $token = (string)config('services.pppconnext.token');
+
         $endpoint = 'report-five-dimensions/detail.php';
+
         $out = []; $missing = []; $keys = [];
+
         foreach ($pages as $page) {
+
             $query = $params + ['page'=>$page];
+
             $keys[$page] = 'ppm:health:v6:'.hash('sha256',$base.'|'.hash('sha256',$token).'|'.$endpoint.'|'.json_encode($query));
+
             $cached = Cache::get($keys[$page]);
+
             if (is_array($cached)) $out[$page] = $cached;
+
             else $missing[$page] = $query;
+
         }
+
         if ($missing) {
+
             // Use sequential requests after the first pool failure in this request.
+
             $responses = [];
+
             if (!$this->sequentialDetails) {
+
                 try {
+
                     $responses = Http::pool(function ($pool) use ($missing,$base,$token,$endpoint) {
+
                         $requests = [];
+
                         foreach ($missing as $page=>$query) {
+
                             $requests[] = $pool->as('p'.$page)->withToken($token)->acceptJson()
+
                                 ->connectTimeout(4)->timeout(30)->get($base.'/api/open/'.$endpoint,$query);
+
                         }
+
                         return $requests;
+
                     });
+
                 } catch (\Throwable $e) {
+
                     $this->sequentialDetails = true;
+
                 }
+
             }
+
             foreach ($missing as $page=>$query) {
+
                 $response = $responses['p'.$page] ?? null;
+
                 $data = $response instanceof \Illuminate\Http\Client\Response && $response->successful() ? $response->json() : null;
+
                 if (!is_array($data) || empty($data['success'])) {
+
                     $this->sequentialDetails = true;
+
                     \Illuminate\Support\Facades\Log::warning('Health API sequential fallback', ['page'=>$page,'status'=>$response instanceof \Illuminate\Http\Client\Response ? $response->status() : null]);
+
                     $data = $this->fetch($endpoint,$query);
+
                 }
+
                 Cache::put($keys[$page],$data,now()->addMinutes(10));
+
                 $out[$page] = $data;
+
             }
+
         }
+
         return $out;
+
     }
 
     private function clean($v): string { return trim((string)$v); }
 
-    private function area($v): string { return preg_replace('/^(อำเภอ|อ\.|ตำบล|ต\.)\s*/u','',$this->clean($v)); }
+    private function area($v): string { return preg_replace('/^(อำเภอ|อ\\.|ตำบล|ต\\.)\s*/u','',$this->clean($v)); }
 
     private function key($year,$hc): string { return json_encode([$this->clean($year),$this->clean($hc)]); }
 
     private function nameKey($v): string { return preg_replace('/\s+/u','',$this->clean($v)); }
-
-
 
     private function load(Request $request, bool $export = false, ?array &$summaryOut = null, ?callable $sink = null, ?callable $progress = null): array
 
@@ -179,14 +212,23 @@ class HealthController extends Controller
         }
 
         $planned = 0; $processed = 0; $written = 0;
+
         if ($progress) {
+
             foreach ($items as $item) {
+
                 $health = self::HEALTH[(string)($item['field_value']??'')] ?? '';
+
                 if ($request->filled('health') && $request->health !== ($health ?: '__NULL__')) continue;
+
                 $level = array_search($request->get('poverty'), self::LEVELS, true);
+
                 $planned += (int)($item[$level === false ? 'total' : $level] ?? 0);
+
             }
+
             $progress('api',0,$planned,0);
+
         }
 
         foreach ($items as $item) {
@@ -224,10 +266,15 @@ class HealthController extends Controller
                 for($page=1;;$page++) {
 
                     if ($progress) $progress('api',$processed,$planned,$written);
+
                     $detailParams=$params+['field_name'=>'a6','field_value'=>$code,'poverty'=>$level];
+
                     if ($export && !$sink && $page>1) {
+
                         if (!isset($prefetched[$page])) $prefetched=$this->fetchPages($detailParams,range($page,min($page+3,$pageCount)));
+
                         $data=$prefetched[$page]; unset($prefetched[$page]);
+
                     } else $data=$sink ? $this->fetchExportPage($detailParams+['page'=>$page]) : $this->fetch('report-five-dimensions/detail.php',$detailParams+['page'=>$page]);
 
                     $list=data_get($data,'data.items'); $pages=data_get($data,'meta.total_pages');
@@ -259,17 +306,29 @@ class HealthController extends Controller
                     }
 
                     $seen += count($list);
+
                     $processed += count($list);
+
                     if ($progress) $progress('api',$processed,$planned,$written);
+
                     if ($sink && ($group->count() >= 1000 || $page >= (int)$pages)) {
+
                         if ($progress) $progress('sql',$processed,$planned,$written);
+
                         $this->enrich($group);
+
                         $filtered=$this->filterRows($group,$request);
+
                         $sink($filtered);
+
                         $written += $filtered->count();
+
                         if ($progress) $progress('write',$processed,$planned,$written);
+
                         $group=collect();
+
                     }
+
                     if ($page >= (int)$pages || ($fast && $page*$pageSize >= $to)) break;
 
                     if ($fast && $page===1) $page=max(1,(int)floor($from/$pageSize));
@@ -285,6 +344,7 @@ class HealthController extends Controller
         }
 
         if ($sink) return [$rows,$items,$districtList,$subdistrictList,$issues,0,false];
+
         try { $this->enrich($rows); } catch (\Throwable $e) { report($e); if (collect(['subdistrict','cid','sex','agey','age_range'])->contains(fn($f)=>$request->filled($f))) throw new \RuntimeException('ไม่สามารถตรวจสอบตัวกรอง SQL'); $issues[]='ข้อมูลเพิ่มเติมจาก SQL ไม่ครบ'; }
 
         if ($subdistrictList->isEmpty()) $subdistrictList=$rows->pluck('survey_Subdistrict')->filter()->unique()->sort()->values();
@@ -295,10 +355,10 @@ class HealthController extends Controller
 
     }
 
-
-
     private function filterRows($rows, Request $request)
+
     {
+
         $rows=$rows->filter(function($r) use($request){
 
             if ($request->get('poverty') === 'ยังตรวจสอบข้อมูลไม่สำเร็จ' && $r->poverty_level_label !== 'ยังตรวจสอบข้อมูลไม่สำเร็จ') return false;
@@ -320,6 +380,7 @@ class HealthController extends Controller
         })->values();
 
         return $rows;
+
     }
 
     private function normalizeYear($value): string
@@ -335,8 +396,6 @@ class HealthController extends Controller
         return $year;
 
     }
-
-
 
     // Prefer a unique value, or a strictly newer timestamp when values conflict.
 
@@ -360,17 +419,20 @@ class HealthController extends Controller
 
     }
 
-
-
     private function enrich($rows): void
 
     {
 
         $db=DB::connection('sqlsrv'); $failed=false;
+
         $profileCols=['HC','survey_year','TEL','lat','lng'];
+
         try {
+
             $available=Cache::remember('ppm_health_profile_columns_v8',3600,fn()=>collect($db->select("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='dbo' AND TABLE_NAME='survey_profile64'"))->pluck('COLUMN_NAME')->map(fn($v)=>strtolower($v))->all());
+
             foreach (['MBNO','MB','MM','POSTCODE','last_edit','create_time'] as $col) if(in_array(strtolower($col),$available,true)) $profileCols[]=$col;
+
         } catch (\Throwable $e) { report($e); }
 
         foreach($rows->groupBy('survey_Year') as $year=>$group) {
@@ -451,8 +513,6 @@ class HealthController extends Controller
 
     }
 
-
-
     public function index(Request $request)
 
     {
@@ -474,66 +534,85 @@ class HealthController extends Controller
     }
 
     private function fetchExportPage(array $params): array
-    {
-        for ($attempt=1; $attempt<=3; $attempt++) {
-            try { return $this->fetch('report-five-dimensions/detail.php',$params); }
-            catch (\Throwable $e) {
-                if ($attempt===3) throw $e;
-                sleep($attempt*2);
-            }
-        }
-        throw new \RuntimeException('API retry failed');
-    }
 
-    public function startExport(Request $request)
     {
-        $filters = $request->only(['health','district','subdistrict','house_id','survey_year','prefix','fname','lname','cid','agey','sex','age_range','poverty']);
-        foreach ($filters as $value) if (!is_scalar($value) || strlen((string)$value)>500) abort(422);
-        $owner = hash('sha256', $request->session()->getId());
-        $id = \App\Support\HealthExportSpool::create($owner,$filters);
-        return response()->json(['id'=>$id]);
+
+        for ($attempt=1; $attempt<=3; $attempt++) {
+
+            try { return $this->fetch('report-five-dimensions/detail.php',$params); }
+
+            catch (\Throwable $e) {
+
+                if ($attempt===3) throw $e;
+
+                sleep($attempt*2);
+
+            }
+
+        }
+
+        throw new \RuntimeException('API retry failed');
+
     }
 
     public function export(Request $request)
     {
-        $id = (string)$request->query('job','');
-        $state = \App\Support\HealthExportSpool::read($id);
-        abort_unless($state && hash_equals($state['owner'],hash('sha256',$request->session()->getId())),404);
-        if ($request->query('download') === '1') {
-            abort_unless($state['status']==='done',409);
-            $path=\App\Support\HealthExportSpool::path($id).'/health.xlsx';
-            abort_unless(is_file($path),404);
-            $now = now('Asia/Bangkok');
-
-$date = $now->format('d-m-') . ($now->year + 543);
-
-$fileName = 'ข้อมูลสุขภาพจังหวัดพัทลุง_' . $date . '.xlsx';
-
-return response()->download(
-    $path,
-    $fileName,
-    [
-        'Cache-Control' => 'private, no-store',
-        'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    ]
-);
+        $filters = $request->only(['health','district','subdistrict','house_id','survey_year','prefix','fname','lname','cid','agey','sex','age_range','poverty']);
+        foreach ($filters as $value) {
+            if (!is_scalar($value) || strlen((string)$value) > 500) abort(422);
         }
-        return response()->json(array_intersect_key($state,array_flip(['status','stage','processed','total','written','updated'])))->header('Cache-Control','private, no-store');
+        @set_time_limit(600);
+        $dir = storage_path('app/private');
+        $path = tempnam($dir, 'health_');
+        if ($path === false || dirname($path) !== $dir) {
+            if ($path !== false) @unlink($path);
+            abort(500, 'ไม่สามารถสร้างไฟล์ชั่วคราวได้');
+        }
+        try {
+            $this->runExportFile($filters, $path, static function () {});
+            clearstatcache(true, $path);
+            $now = now('Asia/Bangkok');
+            $fileName = 'ข้อมูลสุขภาพจังหวัดพัทลุง_' . $now->format('d-m-') . ($now->year + 543) . '.xlsx';
+            return response()->download($path, $fileName, [
+                'Cache-Control' => 'private, no-store',
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ])->deleteFileAfterSend(true);
+        } catch (\Throwable $e) {
+            if (is_file($path)) @unlink($path);
+            report($e);
+            abort(500, 'ส่งออกข้อมูลไม่สำเร็จ กรุณาลองใหม่หรือเลือกปีและอำเภอ');
+        }
     }
 
     public function runExportFile(array $filters, string $file, callable $progress): void
+
     {
+
         $writer=null;
+
         try {
+
             $writer=new HealthExport($file);
+
             $summary=null;
+
             [, , , , $issues]=$this->load(Request::create('/','GET',$filters),true,$summary,fn($batch)=>$writer->append($batch),$progress);
+
             if ($issues) throw new \RuntimeException(implode(' / ',$issues));
+
             $writer->close();
+
         } catch (\Throwable $e) {
+
             if ($writer) { try {$writer->close();} catch (\Throwable $ignored) {} }
+
             if (is_file($file)) unlink($file);
+
             throw $e;
+
         }
+
     }
+
 }
+

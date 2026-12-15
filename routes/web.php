@@ -350,8 +350,7 @@ Route::prefix('health')->group(function () {
 
         ->name('health.export');
 
-    Route::post('/export/start', [HealthController::class, 'startExport'])
-        ->name('health.export.start');
+
 
 
 
